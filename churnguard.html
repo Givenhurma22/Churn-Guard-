@@ -1,0 +1,3573 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ChurnGuard – Sistem Prediksi Churn Pelanggan</title>
+    <style>
+      :root {
+        --bg: #f0f4f9;
+        --card: #fff;
+        --ink: #1c2430;
+        --mut: #5b6675;
+        --pri: #2d5a9b;
+        --brd: #c9d3e0;
+        --soft: #eaf1fb;
+        --hi: #c62828;
+        --hib: #fdeaea;
+        --md: #d9770a;
+        --mdb: #fff4e0;
+        --lo: #2e7d32;
+        --lob: #e8f5e9;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #121821;
+          --card: #1b2431;
+          --ink: #e6ebf2;
+          --mut: #9aa7b8;
+          --pri: #6c9ae0;
+          --brd: #34425a;
+          --soft: #22304a;
+          --hi: #ff7a7a;
+          --hib: #3a1f22;
+          --md: #ffb454;
+          --mdb: #3a2c17;
+          --lo: #7ddc82;
+          --lob: #1c3320;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      #login {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .lbox {
+        background: var(--card);
+        border: 2px solid var(--pri);
+        border-radius: 6px;
+        padding: 28px;
+        width: 100%;
+        max-width: 360px;
+      }
+      .lbox h1 {
+        color: var(--pri);
+        text-align: center;
+        margin: 0 0 4px;
+        font-size: 28px;
+      }
+      .lbox p.s {
+        text-align: center;
+        margin: 0 0 20px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin: 10px 0 3px;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 9px 10px;
+        border: 1.5px solid var(--brd);
+        border-radius: 5px;
+        background: var(--card);
+      }
+      input.bad,
+      select.bad {
+        border-color: var(--hi);
+      }
+      .err {
+        color: var(--hi);
+        font-size: 12.5px;
+        min-height: 16px;
+        margin-top: 2px;
+      }
+      .btn {
+        background: var(--pri);
+        color: #fff;
+        border: 0;
+        border-radius: 5px;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn.o {
+        background: var(--card);
+        color: var(--pri);
+        border: 1.5px solid var(--pri);
+      }
+      .btn.w {
+        width: 100%;
+        margin-top: 18px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--mut);
+        text-align: center;
+        margin-top: 12px;
+      }
+      header {
+        background: var(--pri);
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 16px;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      header b {
+        font-size: 19px;
+      }
+      header span {
+        font-size: 14px;
+      }
+      header button {
+        background: transparent;
+        color: #fff;
+        border: 1px solid #fff8;
+        border-radius: 4px;
+        padding: 3px 9px;
+        margin-left: 10px;
+        cursor: pointer;
+      }
+      .wrap {
+        display: flex;
+        min-height: calc(100vh - 48px);
+      }
+      nav {
+        background: var(--soft);
+        width: 190px;
+        padding: 12px 0;
+        flex: none;
+      }
+      nav a {
+        display: block;
+        padding: 10px 18px;
+        color: var(--ink);
+        text-decoration: none;
+        cursor: pointer;
+        border-left: 4px solid transparent;
+      }
+      nav a.on {
+        border-color: var(--pri);
+        background: var(--card);
+        font-weight: 700;
+        color: var(--pri);
+      }
+      main {
+        flex: 1;
+        padding: 16px;
+        min-width: 0;
+      }
+      h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+      }
+      h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+      }
+      .k4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .g2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--brd);
+        border-radius: 6px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .kpi {
+        background: var(--soft);
+        border-color: var(--pri);
+        text-align: center;
+      }
+      .kpi small {
+        display: block;
+        color: var(--mut);
+      }
+      .kpi b {
+        font-size: 22px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 6px 0;
+        font-size: 13px;
+      }
+      .bar i {
+        display: block;
+        height: 16px;
+        background: var(--pri);
+        border-radius: 3px;
+        min-width: 2px;
+      }
+      .bar .l {
+        width: 130px;
+        flex: none;
+      }
+      .bar.r i {
+        background: #e05252;
+      }
+      .res {
+        text-align: center;
+        border: 1.5px solid;
+        border-radius: 6px;
+        padding: 14px;
+      }
+      .res .p {
+        font-size: 44px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .High {
+        background: var(--hib);
+        color: var(--hi);
+        border-color: var(--hi);
+      }
+      .Med {
+        background: var(--mdb);
+        color: var(--md);
+        border-color: var(--md);
+      }
+      .Low {
+        background: var(--lob);
+        color: var(--lo);
+        border-color: var(--lo);
+      }
+      .tc {
+        color: var(--hi);
+      }
+      .tm {
+        color: var(--md);
+      }
+      .tl {
+        color: var(--lo);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+      th {
+        background: var(--soft);
+        text-align: left;
+      }
+      th,
+      td {
+        padding: 7px 9px;
+        border-bottom: 1px solid var(--brd);
+      }
+      .sc {
+        overflow-x: auto;
+      }
+      .drop {
+        border: 2px dashed var(--pri);
+        background: var(--soft);
+        border-radius: 6px;
+        padding: 26px;
+        text-align: center;
+        cursor: pointer;
+      }
+      .fg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 12px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .shap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        margin: 5px 0;
+      }
+      .shap .l {
+        width: 46%;
+        flex: none;
+      }
+      .shap i {
+        display: block;
+        height: 14px;
+        border-radius: 3px;
+      }
+      .pos i {
+        background: #e05252;
+      }
+      .neg i {
+        background: #3a9d5d;
+      }
+      .warn {
+        background: var(--mdb);
+        border: 1px solid var(--md);
+        border-radius: 6px;
+        padding: 9px 12px;
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+      @media (max-width: 760px) {
+        .wrap {
+          flex-direction: column;
+        }
+        nav {
+          width: 100%;
+          display: flex;
+          overflow-x: auto;
+          padding: 0;
+        }
+        nav a {
+          white-space: nowrap;
+          border-left: 0;
+          border-bottom: 3px solid transparent;
+          padding: 10px 14px;
+        }
+        nav a.on {
+          border-color: var(--pri);
+        }
+        .k4 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .g2 {
+          grid-template-columns: 1fr;
+        }
+        .fg {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media print {
+        header,
+        nav,
+        .row,
+        .noprint {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="login">
+      <div class="lbox">
+        <h1>ChurnGuard</h1>
+        <p class="s">Sistem Prediksi Churn Pelanggan</p>
+        <label for="u">Username</label
+        ><input
+          id="u"
+          autocomplete="username"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <label for="pw">Password</label
+        ><input
+          id="pw"
+          type="password"
+          autocomplete="current-password"
+          autocapitalize="off"
+          autocorrect="off"
+        />
+        <div class="err" id="lerr"></div>
+        <button class="btn w" id="bl">MASUK</button>
+        <div class="hint">Akun demo: analis / analis123 · admin / admin123</div>
+      </div>
+    </div>
+    <div id="app" hidden>
+      <header>
+        <b>ChurnGuard</b
+        ><span><span id="ttl"></span><button id="lo">Keluar</button></span>
+      </header>
+      <div class="wrap">
+        <nav id="nav"></nav>
+        <main id="main"></main>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      let M = {
+        intercept: -0.6096067229602322,
+        base_logit: -1.725566944848725,
+        num: {
+          tenure: { w: -0.05815580182879625, mean: 32.37114865824223 },
+          MonthlyCharges: { w: 0.014975405462600547, mean: 64.76169246059918 },
+          TotalCharges: { w: 0.00030404057173221734, mean: 2279.7343035638223 },
+        },
+        cat: {
+          SeniorCitizen: { 0: 0.0, 1: 0.21543892819869154 },
+          Partner: { No: 0.0, Yes: -0.0026354181548085423 },
+          Dependents: { No: 0.0, Yes: -0.1536262014069222 },
+          PhoneService: { No: 0.0, Yes: -0.9191753269981263 },
+          MultipleLines: { No: 0.0, Yes: 0.168334405240195 },
+          InternetService: {
+            DSL: -0.17934281487341908,
+            "Fiber optic": 0.1925724009513302,
+            No: -0.5727239767923561,
+          },
+          OnlineSecurity: { No: 0.0, Yes: -0.4779789471927028 },
+          OnlineBackup: { No: 0.0, Yes: -0.24643002395997532 },
+          DeviceProtection: { No: 0.0, Yes: -0.12690143628967315 },
+          TechSupport: { No: 0.0, Yes: -0.45471498246283504 },
+          StreamingTV: { No: 0.0, Yes: 0.044239162624561706 },
+          StreamingMovies: { No: 0.0, Yes: 0.05332226547180508 },
+          Contract: {
+            "Month-to-month": 0.48943561143015035,
+            "One year": -0.17979463206055252,
+            "Two year": -0.8691353700840391,
+          },
+          PaperlessBilling: { No: 0.0, Yes: 0.34344353891358903 },
+          PaymentMethod: {
+            "Bank transfer (automatic)": -0.18131545640354518,
+            "Credit card (automatic)": -0.2669870782162151,
+            "Electronic check": 0.12692391605757702,
+            "Mailed check": -0.23811577215226284,
+          },
+        },
+        exp: {
+          SeniorCitizen: 0.034932735482451474,
+          Partner: -0.0012729934065964306,
+          Dependents: -0.04602460385753313,
+          PhoneService: -0.8301681463914641,
+          MultipleLines: 0.0710097285203208,
+          InternetService: -0.10108783047683724,
+          OnlineSecurity: -0.13702108396735296,
+          OnlineBackup: -0.08498914215515832,
+          DeviceProtection: -0.043639823753171714,
+          TechSupport: -0.13196612582053596,
+          StreamingTV: 0.017003466310476865,
+          StreamingMovies: 0.02068386046698445,
+          Contract: 0.022510442847393508,
+          PaperlessBilling: 0.20339386636498366,
+          PaymentMethod: -0.10932457205245368,
+        },
+      };
+      const LBL = {
+        Contract: "Kontrak",
+        InternetService: "Layanan internet",
+        PaymentMethod: "Metode pembayaran",
+        OnlineSecurity: "Online Security",
+        TechSupport: "Tech Support",
+        OnlineBackup: "Online Backup",
+        DeviceProtection: "Device Protection",
+        StreamingTV: "Streaming TV",
+        StreamingMovies: "Streaming Movies",
+        PaperlessBilling: "Tagihan elektronik",
+        SeniorCitizen: "Senior citizen",
+        Partner: "Punya pasangan",
+        Dependents: "Punya tanggungan",
+        MultipleLines: "Multiple lines",
+        PhoneService: "Layanan telepon",
+        tenure: "Tenure",
+        MonthlyCharges: "Tagihan bulanan",
+        TotalCharges: "Total tagihan",
+      };
+      const telcoOf = (Mx) => !Mx.sch || Mx.sch.telco;
+      function norm(r, telco) {
+        if (telco === undefined) telco = telcoOf(M);
+        const o = {};
+        for (const k in r) {
+          let v = String(r[k]).trim();
+          if (telco && /^No (internet|phone) service$/i.test(v)) v = "No";
+          o[k] = v;
+        }
+        if (telco) {
+          if (o.SeniorCitizen === "Yes") o.SeniorCitizen = "1";
+          if (o.SeniorCitizen === "No") o.SeniorCitizen = "0";
+        }
+        return o;
+      }
+      function predictWith(Mx, raw) {
+        const r = norm(raw, telcoOf(Mx)),
+          ph = [];
+        let z = Mx.base_logit;
+        for (const k in Mx.num) {
+          const n = Mx.num[k],
+            p = n.w * (parseFloat(r[k]) - n.mean);
+          z += p;
+          ph.push({ k, p, val: r[k], mean: n.mean });
+        }
+        for (const k in Mx.cat) {
+          if (!(k in r)) continue;
+          const p = (Mx.cat[k][r[k]] ?? 0) - Mx.exp[k];
+          z += p;
+          ph.push({ k, p, val: r[k] });
+        }
+        ph.sort((a, b) => Math.abs(b.p) - Math.abs(a.p));
+        return { prob: 1 / (1 + Math.exp(-z)), shap: ph };
+      }
+      const predict = (raw) => predictWith(M, raw);
+      const lab = (k) => {
+        const f = getF().find((x) => x[0] === k);
+        return f ? f[1] : k;
+      };
+      function reason(f) {
+        const { k, p, val, mean } = f,
+          n = Math.round(parseFloat(val) * 100) / 100;
+        if (M.sch && !M.sch.telco) {
+          if (mean !== undefined)
+            return (
+              lab(k) +
+              (parseFloat(val) > mean ? " tinggi (" : " rendah (") +
+              n +
+              ")"
+            );
+          return lab(k) + ": " + val;
+        }
+        if (k === "tenure")
+          return (p > 0 ? "Tenure rendah (" : "Tenure panjang (") + n + " bln)";
+        if (k === "MonthlyCharges")
+          return (
+            (p > 0
+              ? "Tagihan bulanan tinggi ($"
+              : "Tagihan bulanan rendah ($") +
+            n +
+            ")"
+          );
+        if (k === "TotalCharges")
+          return (
+            (p > 0 ? "Total tagihan tinggi ($" : "Total tagihan rendah ($") +
+            n +
+            ")"
+          );
+        if (k === "Contract")
+          return (
+            "Kontrak " +
+            ({
+              "Month-to-month": "bulanan",
+              "One year": "1 tahun",
+              "Two year": "2 tahun",
+            }[val] || val)
+          );
+        if (k === "InternetService")
+          return val === "No" ? "Tanpa internet" : "Internet " + val;
+        if (k === "PaymentMethod") return val;
+        return (
+          LBL[k] +
+          ": " +
+          ({ Yes: "Ya", No: "Tidak", 1: "Ya", 0: "Tidak" }[val] || val)
+        );
+      }
+
+      const mem = {};
+      const st = {
+        get(k, d) {
+          try {
+            const v = localStorage.getItem(k);
+            return v ? JSON.parse(v) : (mem[k] ?? d);
+          } catch (e) {
+            return mem[k] ?? d;
+          }
+        },
+        set(k, v) {
+          mem[k] = v;
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch (e) {}
+        },
+        del(k) {
+          delete mem[k];
+          try {
+            localStorage.removeItem(k);
+          } catch (e) {}
+        },
+      };
+      const M_BAWAAN = JSON.stringify(M);
+      try {
+        const m0 = st.get("cg_model", null);
+        if (m0 && m0.num && m0.cat && m0.exp) M = m0;
+      } catch (e) {}
+      const cfg = () =>
+        st.get("cg_cfg2", { threshold: 0.17, low: 0.17, high: 0.5 });
+      const cat = (p) => {
+        const c = cfg();
+        return p >= c.high ? "High" : p >= c.low ? "Med" : "Low";
+      };
+      const CN = { High: "Tinggi", Med: "Sedang", Low: "Rendah" },
+        CT = { High: "tc", Med: "tm", Low: "tl" };
+      const pct = (p) => Math.round(p * 100) + "%";
+      function sha256js(str) {
+        const K = [],
+          H = [];
+        let p = 2,
+          n = 0;
+        const fr = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
+        while (n < 64) {
+          let ok = 1;
+          for (let d = 2; d * d <= p; d++)
+            if (p % d === 0) {
+              ok = 0;
+              break;
+            }
+          if (ok) {
+            if (n < 8) H[n] = fr(Math.pow(p, 0.5));
+            K[n] = fr(Math.pow(p, 1 / 3));
+            n++;
+          }
+          p++;
+        }
+        const b = [...new TextEncoder().encode(str)],
+          l = b.length * 8;
+        b.push(0x80);
+        while (b.length % 64 !== 56) b.push(0);
+        for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+        for (let o = 0; o < b.length; o += 64) {
+          const w = [];
+          for (let i = 0; i < 16; i++)
+            w[i] =
+              (b[o + 4 * i] << 24) |
+              (b[o + 4 * i + 1] << 16) |
+              (b[o + 4 * i + 2] << 8) |
+              b[o + 4 * i + 3];
+          for (let i = 16; i < 64; i++) {
+            const a = w[i - 15],
+              c = w[i - 2];
+            w[i] =
+              (w[i - 16] +
+                (((a >>> 7) | (a << 25)) ^
+                  ((a >>> 18) | (a << 14)) ^
+                  (a >>> 3)) +
+                w[i - 7] +
+                (((c >>> 17) | (c << 15)) ^
+                  ((c >>> 19) | (c << 13)) ^
+                  (c >>> 10))) |
+              0;
+          }
+          let [a, bb, c, d, e, f, g, hh] = H;
+          for (let i = 0; i < 64; i++) {
+            const t1 =
+                (hh +
+                  (((e >>> 6) | (e << 26)) ^
+                    ((e >>> 11) | (e << 21)) ^
+                    ((e >>> 25) | (e << 7))) +
+                  ((e & f) ^ (~e & g)) +
+                  K[i] +
+                  w[i]) |
+                0,
+              t2 =
+                ((((a >>> 2) | (a << 30)) ^
+                  ((a >>> 13) | (a << 19)) ^
+                  ((a >>> 22) | (a << 10))) +
+                  ((a & bb) ^ (a & c) ^ (bb & c))) |
+                0;
+            hh = g;
+            g = f;
+            f = e;
+            e = (d + t1) | 0;
+            d = c;
+            c = bb;
+            bb = a;
+            a = (t1 + t2) | 0;
+          }
+          H[0] = (H[0] + a) | 0;
+          H[1] = (H[1] + bb) | 0;
+          H[2] = (H[2] + c) | 0;
+          H[3] = (H[3] + d) | 0;
+          H[4] = (H[4] + e) | 0;
+          H[5] = (H[5] + f) | 0;
+          H[6] = (H[6] + g) | 0;
+          H[7] = (H[7] + hh) | 0;
+        }
+        return H.map((x) => (x >>> 0).toString(16).padStart(8, "0")).join("");
+      }
+      async function sha(s) {
+        const t = "cg:" + s;
+        try {
+          if (window.crypto && crypto.subtle) {
+            const b = await crypto.subtle.digest(
+              "SHA-256",
+              new TextEncoder().encode(t),
+            );
+            return [...new Uint8Array(b)]
+              .map((x) => x.toString(16).padStart(2, "0"))
+              .join("");
+          }
+        } catch (e) {}
+        return sha256js(t);
+      }
+      async function users() {
+        let u = st.get("cg_users", null);
+        if (!u) {
+          u = [
+            {
+              username: "analis",
+              role: "Analis Retensi",
+              active: true,
+              h: await sha("analis123"),
+            },
+            {
+              username: "admin",
+              role: "Administrator",
+              active: true,
+              h: await sha("admin123"),
+            },
+          ];
+          st.set("cg_users", u);
+        }
+        return u;
+      }
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const $ = (s) => document.querySelector(s);
+
+      let me = null,
+        last = 0,
+        page = "dashboard",
+        PRED = null,
+        DVIEW = null;
+      const touch = () => {
+        last = Date.now();
+      };
+      document.addEventListener("click", touch);
+      document.addEventListener("keydown", touch);
+      setInterval(() => {
+        if (me && Date.now() - last > 30 * 60000) {
+          logout(
+            "Sesi berakhir (30 menit tidak aktif). Silakan masuk kembali.",
+          );
+        }
+      }, 15000);
+      function logout(msg) {
+        me = null;
+        PRED = null;
+        DVIEW = null;
+        $("#app").hidden = true;
+        $("#login").hidden = false;
+        $("#pw").value = "";
+        $("#lerr").textContent = msg || "";
+      }
+      $("#lo").onclick = () => logout();
+      async function doLogin() {
+        const E = $("#lerr");
+        E.textContent = "";
+        try {
+          const u = $("#u").value.trim().toLowerCase(),
+            pw = $("#pw").value.trim();
+          if (!u || !pw) {
+            E.textContent = "Isi username dan password.";
+            return;
+          }
+          const h = await sha(pw),
+            x = (await users()).find((a) => a.username.toLowerCase() === u);
+          if (!x || x.h !== h) {
+            E.textContent = "Username atau password salah.";
+            return;
+          }
+          if (!x.active) {
+            E.textContent = "Akun dinonaktifkan. Hubungi administrator.";
+            return;
+          }
+          me = x;
+          touch();
+          $("#login").hidden = true;
+          $("#app").hidden = false;
+          $("#ttl").textContent = x.username + " · " + x.role;
+          go("dashboard");
+        } catch (e) {
+          E.textContent =
+            "Terjadi galat saat masuk: " + ((e && e.message) || e);
+        }
+      }
+      $("#bl").onclick = doLogin;
+      $("#pw").onkeydown = (e) => {
+        if (e.key === "Enter") doLogin();
+      };
+
+      const MENU = [
+        ["dashboard", "Dashboard"],
+        ["individu", "Prediksi Individu"],
+        ["batch", "Prediksi Batch"],
+        ["riwayat", "Riwayat"],
+        ["model", "Model (Admin)", 1],
+        ["pengguna", "Pengguna (Admin)", 1],
+      ];
+      function go(p) {
+        const m = MENU.find((x) => x[0] === p);
+        if (!m || (m[2] && me.role !== "Administrator")) p = "dashboard";
+        page = p;
+        $("#nav").innerHTML = navH();
+        $("#main").innerHTML = "";
+        ({ dashboard, individu, batch, riwayat, model, pengguna })[p]();
+      }
+      const navH = () =>
+        MENU.filter((m) => !m[2] || me.role === "Administrator")
+          .map(
+            (m) =>
+              `<a class="${m[0] === page ? "on" : ""}" onclick="go('${m[0]}')">${m[1]}</a>`,
+          )
+          .join("");
+
+      const CHURN_CAT = {
+        Contract: { "Month-to-month": 42.7, "One year": 11.3, "Two year": 2.8 },
+        InternetService: { DSL: 19.0, "Fiber optic": 41.9, No: 7.4 },
+        PaymentMethod: {
+          "Bank transfer": 16.7,
+          "Credit card": 15.2,
+          "Electronic check": 45.3,
+          "Mailed check": 19.1,
+        },
+        OnlineSecurity: { No: 41.8, Yes: 14.6 },
+        TechSupport: { No: 41.6, Yes: 15.2 },
+        PaperlessBilling: { No: 16.3, Yes: 33.6 },
+        SeniorCitizen: { 0: 23.6, 1: 41.7 },
+      };
+      const CRAMER = {
+        Contract: 0.41,
+        OnlineSecurity: 0.347,
+        TechSupport: 0.343,
+        InternetService: 0.322,
+        PaymentMethod: 0.303,
+        OnlineBackup: 0.292,
+        DeviceProtection: 0.282,
+        StreamingTV: 0.231,
+        StreamingMovies: 0.231,
+        PaperlessBilling: 0.191,
+        Dependents: 0.164,
+        Partner: 0.15,
+        SeniorCitizen: 0.15,
+        MultipleLines: 0.04,
+        PhoneService: 0.011,
+        gender: 0.008,
+      };
+      const bars = (o, max, cls) =>
+        Object.entries(o)
+          .map(
+            ([k, v]) =>
+              `<div class="bar ${cls || ""}"><span class="l">${esc(k)}</span><i style="width:${(v / max) * 55}%"></i><b>${v}${cls === "c" ? "" : "%"}</b></div>`,
+          )
+          .join("");
+      const EDA = {
+        hist: {
+          0: [627, 443, 377, 361, 352, 331, 285, 317, 352, 345, 414, 970],
+          1: [744, 255, 191, 118, 101, 92, 79, 67, 64, 59, 36, 63],
+        },
+        corr: [
+          [1.0, 0.25, 0.83, -0.35],
+          [0.25, 1.0, 0.65, 0.19],
+          [0.83, 0.65, 1.0, -0.2],
+          [-0.35, 0.19, -0.2, 1.0],
+        ],
+      };
+      const f1d = (x) => String(+x.toFixed(2)).replace(".", ",");
+      function dashData() {
+        const E = M.sch && M.sch.eda;
+        if (!E)
+          return {
+            kpi: [
+              ["Total Pelanggan", "7.043"],
+              ["Churn Rate", "26,5%"],
+              ["Rerata Tenure", "32,4 bln"],
+              ["Rerata Tagihan", "$64,76"],
+            ],
+            cat: CHURN_CAT,
+            lab: (k) => LBL[k] || k,
+            v: Object.fromEntries(Object.entries(CRAMER).slice(0, 8)),
+            vmax: 0.41,
+            vn: "Gender dan PhoneService hampir tidak berhubungan (V ≈ 0,01).",
+            h: {
+              t: "tenure",
+              note: "Jumlah pelanggan per rentang 6 bulan. Merah = churn, biru = bertahan.",
+              edge: (i) => i * 6,
+              H: EDA.hist,
+            },
+            cn: ["tenure", "Monthly", "Total", "Churn"],
+            cm: EDA.corr,
+            cnote: "TotalCharges–tenure 0,83: indikasi multikolinearitas.",
+          };
+        const tel = M.sch.telco,
+          lb = tel ? (k) => LBL[k] || k : (k) => k,
+          kpi = [
+            ["Total Pelanggan", E.n.toLocaleString("id-ID")],
+            ["Churn Rate", (E.churn * 100).toFixed(1).replace(".", ",") + "%"],
+          ];
+        E.m
+          .slice(0, 2)
+          .forEach((x) => kpi.push(["Rerata " + lb(x[0]), f1d(x[1])]));
+        while (kpi.length < 4)
+          kpi.push(
+            kpi.length === 2
+              ? ["Jumlah Fitur", String(getF().length)]
+              : ["Fitur Kategori", String(Object.keys(M.cat).length)],
+          );
+        const H = E.hist;
+        return {
+          kpi,
+          cat: E.cat,
+          lab: lb,
+          v: E.v,
+          vmax: Math.max(...Object.values(E.v), 0.01),
+          vn: "Semakin tinggi nilai V, semakin kuat hubungan fitur dengan churn.",
+          h: H
+            ? {
+                t: lb(H.k),
+                note:
+                  "Jumlah pelanggan per rentang " +
+                  f1d(H.w) +
+                  ". Merah = churn, biru = bertahan.",
+                edge: (i) => f1d(H.mn + i * H.w),
+                H: { 0: H.h0, 1: H.h1 },
+              }
+            : null,
+          cn: [...E.corr.names.map(lb), "Churn"],
+          cm: E.corr.m,
+          cnote:
+            "Korelasi tinggi antarfitur numerik mengindikasikan multikolinearitas.",
+        };
+      }
+      function eda(D) {
+        const h = D.h;
+        if (h) {
+          const H = h.H,
+            mx = Math.max(...H["0"], ...H["1"], 1),
+            W = 300,
+            hh = 140,
+            bw = W / 12;
+          let s = `<svg viewBox="0 0 ${W} ${hh + 18}" width="100%" role="img" aria-label="Histogram ${esc(h.t)}">`;
+          for (let i = 0; i < 12; i++) {
+            const a = (H["0"][i] / mx) * hh,
+              b = (H["1"][i] / mx) * hh;
+            s += `<rect x="${i * bw + 1}" y="${hh - a}" width="${bw / 2 - 1}" height="${a}" fill="#3d6fb8"/><rect x="${i * bw + bw / 2}" y="${hh - b}" width="${bw / 2 - 1}" height="${b}" fill="#e05252"/>`;
+            if (i % 2 === 0)
+              s += `<text x="${i * bw}" y="${hh + 12}" font-size="9" fill="currentColor">${esc(h.edge(i))}</text>`;
+          }
+          $("#hs").innerHTML = s + "</svg>";
+        } else
+          $("#hs").innerHTML =
+            '<p class="note">Data ini tidak memiliki fitur numerik.</p>';
+        const n = D.cn,
+          t = D.cm;
+        if (n.length < 2) {
+          $("#hm").innerHTML =
+            '<p class="note">Tidak cukup fitur numerik untuk heatmap korelasi.</p>';
+          return;
+        }
+        $("#hm").innerHTML =
+          '<table style="text-align:center"><tr><th></th>' +
+          n.map((x) => "<th>" + esc(x) + "</th>").join("") +
+          "</tr>" +
+          t
+            .map(
+              (r, i) =>
+                "<tr><th>" +
+                esc(n[i]) +
+                "</th>" +
+                r
+                  .map((v) => {
+                    const a = Math.abs(v),
+                      c = v >= 0 ? "224,82,82" : "61,111,184";
+                    return `<td style="background:rgba(${c},${(a * 0.75).toFixed(2)});color:${a > 0.5 ? "#fff" : "inherit"}">${v.toFixed(2).replace(".", ",")}</td>`;
+                  })
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</table>";
+      }
+      const dtabs = (v) =>
+        `<div class="row noprint"><button class="btn${v === "pred" ? "" : " o"}" data-dv="pred">Data prediksi (CSV diunggah)</button><button class="btn${v === "train" ? "" : " o"}" data-dv="train">Data latih (referensi)</button></div>`;
+      function dashboard() {
+        const v = DVIEW || "pred";
+        (v === "pred" ? dashPred : dashTrain)(dtabs(v));
+        document.querySelectorAll("[data-dv]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              DVIEW = b.dataset.dv;
+              dashboard();
+            }),
+        );
+      }
+      function predData(P) {
+        const R = P.rows,
+          n = R.length,
+          c = cfg(),
+          thr = c.threshold ?? c.low,
+          tel = telcoOf(M),
+          lb = tel ? (k) => LBL[k] || k : (k) => k;
+        R.forEach((x) => {
+          x.y = x.p >= thr ? 1 : 0;
+        });
+        const nf = (x) => x.toLocaleString("id-ID"),
+          pc = (x) => (x * 100).toFixed(1).replace(".", ",") + "%",
+          ch = R.reduce((t, x) => t + x.y, 0);
+        const nfeat = Object.keys(M.num).filter((k) => P.mapped.includes(k)),
+          num = (k) => R.map((x) => parseFloat(x.n[k])),
+          mean = (k) => num(k).reduce((u, v) => u + v, 0) / n;
+        const kpi = [
+          ["Total Pelanggan", nf(n)],
+          ["Churn Rate (prediksi)", pc(ch / n)],
+        ];
+        nfeat
+          .slice(0, 2)
+          .forEach((k) => kpi.push(["Rerata " + lb(k), f1d(mean(k))]));
+        while (kpi.length < 4)
+          kpi.push(
+            kpi.length === 2
+              ? ["Jumlah Fitur", String(getF().length)]
+              : ["Fitur Kategori", String(Object.keys(M.cat).length)],
+          );
+        const cf = mfeats().filter(
+            (k) =>
+              has(M.cat, k) &&
+              P.mapped.includes(k) &&
+              Object.keys(M.cat[k]).length <= 30,
+          ),
+          catD = {},
+          V = {};
+        cf.forEach((k) => {
+          const g = {};
+          R.forEach((x) => {
+            const v = x.n[k];
+            if (v === undefined || v === "") return;
+            g[v] = g[v] || [0, 0];
+            g[v][0]++;
+            g[v][1] += x.y;
+          });
+          const en = Object.entries(g);
+          let N = 0,
+            Y = 0;
+          en.forEach(([, [m, y]]) => {
+            N += m;
+            Y += y;
+          });
+          catD[k] = Object.fromEntries(
+            en
+              .slice()
+              .sort((a, b) => b[1][0] - a[1][0])
+              .map(([v, [m, y]]) => [v, +((y / m) * 100).toFixed(1)]),
+          );
+          let chi = 0;
+          if (en.length > 1 && Y > 0 && Y < N)
+            en.forEach(([, [m, y]]) => {
+              const e1 = (m * Y) / N,
+                e0 = (m * (N - Y)) / N;
+              chi += (y - e1) ** 2 / e1 + (m - y - e0) ** 2 / e0;
+            });
+          V[k] = N ? Math.sqrt(chi / N) : 0;
+        });
+        const v = Object.fromEntries(
+          Object.entries(V)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 8)
+            .map(([k, x]) => [k, +x.toFixed(3)]),
+        );
+        let h = null;
+        if (nfeat.length) {
+          const hk = nfeat.includes("tenure") ? "tenure" : nfeat[0];
+          let mn = Infinity,
+            mx = -Infinity;
+          R.forEach((x) => {
+            const t = parseFloat(x.n[hk]);
+            if (t < mn) mn = t;
+            if (t > mx) mx = t;
+          });
+          const w = (mx - mn) / 12 || 1,
+            h0 = Array(12).fill(0),
+            h1 = Array(12).fill(0);
+          R.forEach((x) => {
+            const t = parseFloat(x.n[hk]);
+            if (!Number.isFinite(t)) return;
+            (x.y ? h1 : h0)[Math.min(11, Math.floor((t - mn) / w))]++;
+          });
+          h = {
+            t: lb(hk),
+            note:
+              "Jumlah pelanggan per rentang " +
+              f1d(w) +
+              ". Merah = churn (prediksi), biru = bertahan.",
+            edge: (i) => f1d(mn + i * w),
+            H: { 0: h0, 1: h1 },
+          };
+        }
+        const pr = (a, b) => {
+          const m = a.length;
+          let sa = 0,
+            sb = 0;
+          for (let i = 0; i < m; i++) {
+            sa += a[i];
+            sb += b[i];
+          }
+          sa /= m;
+          sb /= m;
+          let q = 0,
+            va = 0,
+            vb = 0;
+          for (let i = 0; i < m; i++) {
+            const x = a[i] - sa,
+              y = b[i] - sb;
+            q += x * y;
+            va += x * x;
+            vb += y * y;
+          }
+          return va && vb ? q / Math.sqrt(va * vb) : 0;
+        };
+        const nh = nfeat.slice(0, 8),
+          cols = [...nh.map(num), R.map((x) => x.y)];
+        return {
+          kpi,
+          cat: catD,
+          lab: lb,
+          v,
+          vmax: Math.max(...Object.values(v), 0.01),
+          vn: "Semakin tinggi nilai V, semakin kuat hubungan fitur dengan churn (prediksi).",
+          h,
+          cn: [...nh.map(lb), "Churn"],
+          cm: cols.map((a) => cols.map((b) => pr(a, b))),
+          cnote:
+            "Korelasi tinggi antarfitur numerik mengindikasikan multikolinearitas.",
+        };
+      }
+      function dashPred(tabs) {
+        const P = PRED && PRED.M === M ? PRED : null;
+        if (!P) {
+          $("#main").innerHTML =
+            `<h2>Dashboard Data Prediksi</h2>${tabs}<div class="card"><h3>Belum ada data prediksi</h3><p class="note">Dashboard ini menampilkan ringkasan CSV yang Anda unggah di menu Prediksi Batch. Unggah file, cocokkan kolomnya, lalu klik JALANKAN PREDIKSI; dashboard terisi otomatis.</p><div class="row"><button class="btn" id="dgb">Ke Prediksi Batch</button></div></div>`;
+          $("#dgb").onclick = () => go("batch");
+          return;
+        }
+        const c = cfg(),
+          nf = (x) => x.toLocaleString("id-ID");
+        dashRender(
+          predData(P),
+          "Dashboard Data Prediksi",
+          tabs,
+          `Sumber: <b>${esc(P.fname)}</b> · ${nf(P.rows.length)} baris diprediksi${P.skipped ? ` (${nf(P.skipped)} baris dilewati)` : ""} · ${esc(P.when)}. “Churn” di sini adalah hasil prediksi model (probabilitas ≥ ${Math.round((c.threshold ?? c.low) * 100)}%), bukan churn aktual.`,
+        );
+      }
+      const dashTrain = (tabs) =>
+        dashRender(
+          dashData(),
+          "Dashboard EDA",
+          tabs,
+          "Menampilkan data yang dipakai untuk membangun model (data latih referensi), bukan data yang diunggah untuk diprediksi.",
+        );
+      function dashRender(D, title, tabs, note) {
+        const sel = Object.keys(D.cat)
+          .map((k) => `<option value="${esc(k)}">${esc(D.lab(k))}</option>`)
+          .join("");
+        $("#main").innerHTML = `<h2>${title}</h2>${tabs}
+ <div class="note" style="margin-bottom:10px">${note}</div>
+ <div class="grid k4">${D.kpi.map((x) => `<div class="card kpi"><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join("")}</div>
+ <div class="grid g2" style="margin-top:12px">
+  <div class="card"><h3>Churn rate per kategori</h3><select id="fv" style="margin-bottom:8px">${sel}</select><div id="fb"></div></div>
+  <div class="card"><h3>Histogram ${D.h ? esc(D.h.t) : ""} per kelas</h3><div id="hs"></div><div class="note">${D.h ? D.h.note : ""}</div></div>
+  <div class="card"><h3>Kekuatan asosiasi dengan churn (Cramér’s V)</h3>${bars(D.v, D.vmax, "c")}<div class="note">${D.vn}</div></div>
+  <div class="card"><h3>Heatmap korelasi Pearson</h3><div id="hm"></div><div class="note">${D.cnote}</div></div>
+ </div>`;
+        const draw = () => {
+          const o = D.cat[$("#fv").value] || {};
+          $("#fb").innerHTML = bars(o, Math.max(50, ...Object.values(o)));
+        };
+        $("#fv").onchange = draw;
+        draw();
+        eda(D);
+      }
+
+      const YN = ["Yes", "No"];
+      const F = [
+        ["tenure", "Tenure (bulan)", "num", [0, 72], 12, 1],
+        [
+          "Contract",
+          "Kontrak",
+          "sel",
+          ["Month-to-month", "One year", "Two year"],
+          "Month-to-month",
+          1,
+        ],
+        [
+          "InternetService",
+          "Layanan Internet",
+          "sel",
+          ["DSL", "Fiber optic", "No"],
+          "Fiber optic",
+          1,
+        ],
+        [
+          "PaymentMethod",
+          "Metode Pembayaran",
+          "sel",
+          [
+            "Electronic check",
+            "Mailed check",
+            "Bank transfer (automatic)",
+            "Credit card (automatic)",
+          ],
+          "Electronic check",
+          1,
+        ],
+        ["MonthlyCharges", "Tagihan Bulanan ($)", "num", [18, 120], 79.9, 1],
+        ["TechSupport", "Tech Support", "sel", YN, "No", 1],
+        ["gender", "Gender", "sel", ["Female", "Male"], "Female"],
+        ["SeniorCitizen", "Senior Citizen", "sel", ["0", "1"], "0"],
+        ["Partner", "Partner", "sel", YN, "No"],
+        ["Dependents", "Dependents", "sel", YN, "No"],
+        ["PhoneService", "Phone Service", "sel", YN, "Yes"],
+        ["MultipleLines", "Multiple Lines", "sel", YN, "No"],
+        ["OnlineSecurity", "Online Security", "sel", YN, "No"],
+        ["OnlineBackup", "Online Backup", "sel", YN, "No"],
+        ["DeviceProtection", "Device Protection", "sel", YN, "No"],
+        ["StreamingTV", "Streaming TV", "sel", YN, "No"],
+        ["StreamingMovies", "Streaming Movies", "sel", YN, "No"],
+        ["PaperlessBilling", "Paperless Billing", "sel", YN, "Yes"],
+        ["TotalCharges", "Total Tagihan ($)", "num", [0, 9000], "", 0],
+      ];
+      const COLS = F.map((f) => f[0]);
+      const getF = () => (M.sch ? M.sch.F : F);
+      const fld = (f) =>
+        `<div><label for="f_${f[0]}">${f[1]}</label>${f[2] === "num" ? `<input id="f_${f[0]}" type="number" step="any" value="${f[4]}">` : `<select id="f_${f[0]}">${f[3].map((o) => `<option value="${o}"${o === f[4] ? " selected" : ""}>${f[0] === "SeniorCitizen" && telcoOf(M) ? { 0: "Tidak", 1: "Ya" }[o] || o : o}</option>`).join("")}</select>`}<div class="err" id="e_${f[0]}"></div></div>`;
+      const OUT0 =
+          '<div class="card"><p class="note">Isi formulir lalu tekan PREDIKSI.</p></div>',
+        OUT1 =
+          '<div class="card"><p class="note">Periksa isian yang ditandai merah, lalu tekan PREDIKSI.</p></div>';
+      let INDSRC = "manual";
+      const pLabel = (B, r, i) => {
+        const nm = B.nmc >= 0 ? (r[B.nmc] ?? "").trim() : "",
+          id = B.idc >= 0 ? (r[B.idc] ?? "").trim() : "";
+        return nm ? (id ? nm + " (" + id + ")" : nm) : id || "Baris " + (i + 2);
+      };
+      function individu() {
+        const B = BATCH && BATCH.M === M ? BATCH : null,
+          fs = getF();
+        $("#main").innerHTML = `<div class="grid g2"><div>
+  <div class="card"><h2>Sumber Data</h2>
+   <div class="row"><button class="btn" id="sm">Isi manual</button><button class="btn o" id="sc">Pilih dari CSV batch</button></div>
+   <div id="srcbox" style="margin-top:8px"></div></div>
+  <div class="card" style="margin-top:12px"><h2>Data Pelanggan</h2>
+   <label for="cust_name">Nama / ID pelanggan (opsional)</label><input id="cust_name" type="text" maxlength="80" autocomplete="off">
+   <div class="note" id="fsrc" style="margin:6px 0"></div>
+   <div class="fg">${fs.map(fld).join("")}</div>
+   <div class="row" style="margin-top:8px"><button class="btn" id="bp">PREDIKSI</button><button class="btn o" id="bx">Kosongkan formulir</button></div></div></div>
+  <div id="out">${OUT0}</div></div>`;
+        const LOCK = [
+          [
+            "InternetService",
+            "No",
+            [
+              "OnlineSecurity",
+              "OnlineBackup",
+              "DeviceProtection",
+              "TechSupport",
+              "StreamingTV",
+              "StreamingMovies",
+            ],
+            "tidak ada layanan internet",
+          ],
+          [
+            "PhoneService",
+            "No",
+            ["MultipleLines"],
+            "tidak ada layanan telepon",
+          ],
+        ];
+        const applyLock = () => {
+          if (!telcoOf(M)) return;
+          LOCK.forEach(([g, v, ts, why]) => {
+            const ge = $("#f_" + g);
+            if (!ge) return;
+            const on = ge.value === v;
+            ts.forEach((t) => {
+              const el = $("#f_" + t);
+              if (!el) return;
+              if (on) {
+                el.value = "No";
+                el.disabled = true;
+                el.title = "Otomatis No: " + why;
+              } else {
+                el.disabled = false;
+                el.title = "";
+              }
+            });
+          });
+        };
+        const resetForm = () => {
+          fs.forEach((f) => {
+            const el = $("#f_" + f[0]);
+            el.value = f[4];
+            el.classList.remove("bad");
+            $("#e_" + f[0]).textContent = "";
+          });
+          applyLock();
+        };
+        LOCK.forEach((l) => {
+          const el = $("#f_" + l[0]);
+          if (el) el.onchange = applyLock;
+        });
+        if (telcoOf(M))
+          $("#fsrc").insertAdjacentHTML(
+            "afterend",
+            '<div class="note" style="margin-bottom:6px">Layanan tambahan otomatis “No” bila Layanan Internet = No, dan Multiple Lines otomatis “No” bila Phone Service = No (sesuai data Telco).</div>',
+          );
+        const pickRow = (i) => {
+          const r = B.rows[i],
+            R = mkRec(mkCtx(B), r),
+            bad = [],
+            miss = [];
+          resetForm();
+          fs.forEach((f) => {
+            const k = f[0];
+            if (!(k in B.map)) {
+              const j = B.head.findIndex((h) => nk(h) === nk(k)),
+                v = j >= 0 ? (r[j] ?? "").trim() : "";
+              if (f[2] === "sel" && f[3].includes(v)) $("#f_" + k).value = v;
+              return;
+            }
+            if (B.map[k] < 0) {
+              miss.push(f[1]);
+              return;
+            }
+            const v = f[2] === "num" ? R.o[k] : R.n[k];
+            if (f[2] === "num" ? !isNum(v) : !f[3].includes(v)) {
+              bad.push(f[1]);
+              return;
+            }
+            $("#f_" + k).value = v;
+          });
+          applyLock();
+          const lb = pLabel(B, r, i);
+          $("#cust_name").value = lb;
+          $("#fsrc").innerHTML =
+            `Data dari CSV: <b>${esc(lb)}</b> (baris ${i + 2}).` +
+            (bad.length
+              ? ` Nilai tidak terbaca, memakai isian bawaan: ${esc(bad.join(", "))}.`
+              : "") +
+            (miss.length
+              ? ` Tidak ada di CSV, memakai isian bawaan: ${esc(miss.join(", "))}.`
+              : "") +
+            " Nilai masih bisa diubah sebelum menekan PREDIKSI.";
+          $("#out").innerHTML = OUT0;
+        };
+        const search = () => {
+          const tk = $("#qs")
+            .value.trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .filter(Boolean);
+          if (!B.idx) B.idx = B.rows.map((r) => r.join("\u0001").toLowerCase());
+          const hit = [];
+          for (let i = 0; i < B.rows.length && hit.length < 20; i++)
+            if (tk.every((t) => B.idx[i].includes(t))) hit.push(i);
+          const mf = fs.filter((f) => B.map[f[0]] >= 0).slice(0, 2);
+          $("#qr").innerHTML = hit.length
+            ? `<table><tr><th>Pelanggan</th>${mf.map((f) => "<th>" + esc(f[1]) + "</th>").join("")}<th></th></tr>${hit.map((i) => `<tr><td>${esc(pLabel(B, B.rows[i], i))}</td>${mf.map((f) => "<td>" + esc(B.rows[i][B.map[f[0]]] ?? "") + "</td>").join("")}<td><button class="btn o" style="padding:3px 10px" data-r="${i}">Pilih</button></td></tr>`).join("")}</table>${hit.length === 20 ? '<div class="note">Menampilkan 20 hasil pertama; persempit kata kunci.</div>' : ""}`
+            : '<p class="note">Tidak ada pelanggan yang cocok.</p>';
+          $("#qr")
+            .querySelectorAll("[data-r]")
+            .forEach((b) => (b.onclick = () => pickRow(+b.dataset.r)));
+        };
+        const srcRender = () => {
+          $("#sm").className = "btn" + (INDSRC === "manual" ? "" : " o");
+          $("#sc").className = "btn" + (INDSRC === "csv" ? "" : " o");
+          const box = $("#srcbox");
+          if (INDSRC === "manual") {
+            box.innerHTML =
+              '<div class="note">Isi semua data pelanggan secara manual pada formulir di bawah.</div>';
+            return;
+          }
+          if (!B) {
+            box.innerHTML =
+              '<div class="note">Belum ada CSV yang diunggah. Unggah dan cocokkan kolomnya di menu Prediksi Batch (tidak perlu menjalankan prediksi), lalu kembali ke sini.</div><div class="row" style="margin-top:8px"><button class="btn o" id="gb">Ke Prediksi Batch</button></div>';
+            $("#gb").onclick = () => go("batch");
+            return;
+          }
+          box.innerHTML = `<div class="note">${esc(B.fname)} · ${B.rows.length.toLocaleString("id-ID")} baris. Cari berdasarkan nama, ID, atau isi kolom apa pun, lalu pilih pelanggan.</div><input id="qs" type="search" placeholder="Cari pelanggan…" autocomplete="off" style="margin-top:6px"><div id="qr" class="sc" style="margin-top:6px"></div>`;
+          $("#qs").oninput = search;
+          search();
+        };
+        $("#sm").onclick = () => {
+          INDSRC = "manual";
+          srcRender();
+        };
+        $("#sc").onclick = () => {
+          INDSRC = "csv";
+          srcRender();
+        };
+        $("#bx").onclick = () => {
+          resetForm();
+          $("#cust_name").value = "";
+          $("#fsrc").textContent = "";
+          $("#out").innerHTML = OUT0;
+        };
+        $("#bp").onclick = runIndiv;
+        srcRender();
+      }
+      function runIndiv() {
+        let ok = true;
+        const r = {};
+        getF().forEach((f) => {
+          const el = $("#f_" + f[0]),
+            e = $("#e_" + f[0]);
+          el.classList.remove("bad");
+          e.textContent = "";
+          let v = el.value;
+          if (f[2] === "num") {
+            const n = parseFloat(v);
+            if (
+              f[0] === "TotalCharges" &&
+              v === "" &&
+              $("#f_tenure") &&
+              $("#f_MonthlyCharges")
+            )
+              v = String(
+                (parseFloat($("#f_tenure").value) || 0) *
+                  (parseFloat($("#f_MonthlyCharges").value) || 0),
+              );
+            else if (v === "" || isNaN(n)) {
+              e.textContent = "Wajib diisi (angka).";
+              el.classList.add("bad");
+              ok = false;
+            } else if (n < f[3][0] || n > f[3][1]) {
+              e.textContent = `Harus antara ${f[3][0]} dan ${f[3][1]}.`;
+              el.classList.add("bad");
+              ok = false;
+            }
+          }
+          r[f[0]] = v;
+        });
+        if (!ok) {
+          $("#out").innerHTML = OUT1;
+          return;
+        }
+        const warns = [],
+          tcE = $("#f_TotalCharges");
+        if (
+          telcoOf(M) &&
+          tcE &&
+          tcE.value !== "" &&
+          r.tenure !== undefined &&
+          r.MonthlyCharges !== undefined
+        ) {
+          const t = +r.tenure,
+            m = +r.MonthlyCharges,
+            T = +r.TotalCharges,
+            ex = t * m;
+          if (t === 0 && T > 0)
+            warns.push("Tenure 0 bulan, tetapi Total Tagihan lebih dari 0.");
+          else if (t > 0 && (T < ex * 0.8 || T > ex * 1.25))
+            warns.push(
+              "Total Tagihan ($" +
+                T +
+                ") tidak wajar terhadap Tenure × Tagihan Bulanan (sekitar $" +
+                Math.round(ex) +
+                "); di data Telco biasanya 0,85 sampai 1,16 kali. Periksa kembali isian agar prediksi tidak menyesatkan.",
+            );
+        }
+        const nm = ($("#cust_name").value || "").trim(),
+          t0 = performance.now(),
+          { prob, shap } = predict(r),
+          c = cat(prob),
+          th = cfg().threshold,
+          top = shap.slice(0, 5),
+          mx = Math.max(...top.map((x) => Math.abs(x.p)));
+        $("#out").innerHTML =
+          `<div class="res ${c}">${nm ? `<div>Pelanggan: <b>${esc(nm)}</b></div>` : ""}<div>Probabilitas Churn</div><div class="p">${pct(prob)}</div><b>Risiko ${CN[c].toUpperCase()}</b><div class="note" style="color:inherit;margin-top:6px">Ambang keputusan: ${th.toString().replace(".", ",")} → ${prob >= th ? "diprediksi churn" : "diprediksi bertahan"}</div></div>
+ ${warns.length ? `<div class="warn" style="margin-top:12px">${warns.map(esc).join("<br>")}</div>` : ""}
+ <div class="card" style="margin-top:12px"><h3>Faktor Utama (SHAP)</h3>${top.map((x) => `<div class="shap ${x.p > 0 ? "pos" : "neg"}"><span class="l">${esc(reason(x))}</span><i style="width:${(Math.abs(x.p) / mx) * 45}%"></i><span>${x.p > 0 ? "+" : "−"}${Math.abs(x.p).toFixed(2)}</span></div>`).join("")}
+ <div class="note">Merah menaikkan risiko, hijau menurunkan (satuan log-odds). Waktu: ${(performance.now() - t0).toFixed(0)} ms.</div></div>`;
+        const h = st.get("cg_h_" + me.username, []);
+        h.unshift({
+          t: new Date().toLocaleString("id-ID"),
+          jenis: "Individu",
+          ringkas:
+            (nm ? nm + ": " : "") +
+            (r.Contract !== undefined &&
+            r.tenure !== undefined &&
+            r.InternetService !== undefined
+              ? `${r.Contract}, tenure ${r.tenure}, ${r.InternetService}`
+              : getF()
+                  .filter((f) => f[5])
+                  .slice(0, 3)
+                  .map((f) => f[0] + " " + r[f[0]])
+                  .join(", ")),
+          prob,
+          c,
+        });
+        st.set("cg_h_" + me.username, h.slice(0, 200));
+      }
+
+      const TEMPLATE = [
+        "customerID," + COLS.join(","),
+        "7590-VHVEG,Female,0,Yes,No,1,No,No,DSL,No,Yes,No,No,No,No,Month-to-month,Yes,Electronic check,29.85,29.85",
+        "5575-GNVDE,Male,0,No,No,34,Yes,No,DSL,Yes,No,Yes,No,No,No,One year,No,Mailed check,56.95,1889.5",
+        "9237-HQITU,Female,0,No,No,2,Yes,No,Fiber optic,No,No,No,No,No,No,Month-to-month,Yes,Electronic check,70.7,151.65",
+      ].join("\n");
+      let lastRows = [],
+        BATCH = null;
+      function csvParse(t) {
+        const rows = [];
+        let r = [],
+          c = "",
+          q = false;
+        t = t.replace(/^\uFEFF/, "");
+        const fl = t.split(/\r?\n/, 1)[0],
+          D = [",", ";", "\t"]
+            .map((s) => [s, fl.split(s).length])
+            .sort((a, b) => b[1] - a[1])[0][0];
+        for (let i = 0; i < t.length; i++) {
+          const ch = t[i];
+          if (q) {
+            if (ch === '"') {
+              if (t[i + 1] === '"') {
+                c += '"';
+                i++;
+              } else q = false;
+            } else c += ch;
+          } else if (ch === '"') q = true;
+          else if (ch === D) {
+            r.push(c);
+            c = "";
+          } else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && t[i + 1] === "\n") i++;
+            r.push(c);
+            c = "";
+            if (r.some((x) => x !== "")) rows.push(r);
+            r = [];
+          } else c += ch;
+        }
+        r.push(c);
+        if (r.some((x) => x !== "")) rows.push(r);
+        return rows;
+      }
+      const fixHead = (h, known) =>
+        h.map((x) => {
+          x = x.replace(/^["']|["']$/g, "").trim();
+          return (
+            (known || []).find((y) => y.toLowerCase() === x.toLowerCase()) || x
+          );
+        });
+      const fixNum = (o) => {
+        for (const k in M.num)
+          if (/^-?\d+,\d+$/.test(o[k] || "")) o[k] = o[k].replace(",", ".");
+        return o;
+      };
+      const isNum = (v) => /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(v);
+      const mask = (s) => {
+        s = String(s || "");
+        return s.length > 4 ? s.slice(0, -4) + "XXXX" : "XXXX";
+      };
+      async function save(name, data) {
+        try {
+          const d = await claude.use("downloads");
+          if (d) {
+            await d.save({ filename: name, data });
+            return;
+          }
+        } catch (e) {
+          if (e && e.code === "declined") return;
+        }
+        try {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([data], { type: "text/csv" }));
+          a.download = name;
+          a.click();
+        } catch (e) {
+          alert("Unduhan tidak tersedia di tampilan ini.");
+        }
+      }
+      const nk = (s) =>
+        String(s)
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      const mfeats = () => {
+        const a = getF()
+          .map((f) => f[0])
+          .filter((k) => has(M.num, k) || has(M.cat, k));
+        [...Object.keys(M.num), ...Object.keys(M.cat)].forEach((k) => {
+          if (!a.includes(k)) a.push(k);
+        });
+        return a;
+      };
+      const SYN = {
+        tenure: [
+          "lamalangganan",
+          "lamaberlangganan",
+          "masalangganan",
+          "durasilangganan",
+          "lamapelanggan",
+          "bulanlangganan",
+          "lamabulan",
+        ],
+        monthlycharges: [
+          "tagihanbulanan",
+          "biayabulanan",
+          "tagihanperbulan",
+          "bayarbulanan",
+          "biayaperbulan",
+        ],
+        totalcharges: ["totaltagihan", "totalbiaya", "totalbayar"],
+        contract: ["kontrak", "jeniskontrak"],
+        internetservice: ["layananinternet", "jenisinternet", "internet"],
+        paymentmethod: [
+          "metodepembayaran",
+          "metodebayar",
+          "caribayar",
+          "pembayaran",
+        ],
+        techsupport: ["dukunganteknis", "bantuanteknis", "supportteknis"],
+        seniorcitizen: ["lansia", "wargasenior", "pelanggansenior", "senior"],
+        partner: ["pasangan", "punyapasangan"],
+        dependents: ["tanggungan", "punyatanggungan"],
+        phoneservice: ["layanantelepon", "layanantelpon", "telepon"],
+        multiplelines: [
+          "jalurganda",
+          "banyakjalur",
+          "multilines",
+          "teleponganda",
+        ],
+        onlinesecurity: ["keamananonline", "keamanandaring", "keamanan"],
+        onlinebackup: ["cadanganonline", "cadangandaring", "backuponline"],
+        deviceprotection: [
+          "proteksiperangkat",
+          "perlindunganperangkat",
+          "proteksidevice",
+        ],
+        streamingtv: ["streamingtv", "tvstreaming"],
+        streamingmovies: ["streamingfilm", "filmstreaming", "streamingmovie"],
+        paperlessbilling: [
+          "tagihanelektronik",
+          "tagihantanpakertas",
+          "tagihandigital",
+        ],
+      };
+      function autoMap(feats, head, rows) {
+        const hn = head.map(nk),
+          used = new Set(),
+          map = {},
+          auto = {};
+        feats.forEach((k) => {
+          const n = nk(k),
+            j = hn.findIndex((x, i) => x === n && !used.has(i));
+          if (j >= 0) {
+            map[k] = j;
+            used.add(j);
+            auto[k] = 1;
+          } else map[k] = -1;
+        });
+        feats.forEach((k) => {
+          if (map[k] >= 0) return;
+          const sy = SYN[nk(k)] || [],
+            j = hn.findIndex((x, i) => !used.has(i) && sy.includes(x));
+          if (j >= 0) {
+            map[k] = j;
+            used.add(j);
+            auto[k] = 1;
+          }
+        });
+        feats.forEach((k) => {
+          if (map[k] >= 0) return;
+          const n = nk(k);
+          if (n.length < 4) return;
+          const c = hn
+            .map((x, i) => i)
+            .filter(
+              (i) =>
+                !used.has(i) &&
+                hn[i].length >= 4 &&
+                (hn[i].includes(n) || n.includes(hn[i])),
+            );
+          if (c.length === 1) {
+            map[k] = c[0];
+            used.add(c[0]);
+            auto[k] = 1;
+          }
+        });
+        feats.forEach((k) => {
+          if (map[k] >= 0 || !has(M.cat, k) || Object.keys(M.cat[k]).length < 3)
+            return;
+          const L = M.cat[k],
+            c = [];
+          hn.forEach((_, i) => {
+            if (used.has(i)) return;
+            const v = rows
+              .slice(0, 500)
+              .map((r) => (r[i] ?? "").trim())
+              .filter(Boolean);
+            if (v.length < 5) return;
+            if (
+              v.filter((x) => {
+                const n = norm({ [k]: x })[k];
+                return has(L, n) || suggestLv(k, n);
+              }).length /
+                v.length >=
+              0.9
+            )
+              c.push(i);
+          });
+          if (c.length === 1) {
+            map[k] = c[0];
+            used.add(c[0]);
+            auto[k] = 1;
+          }
+        });
+        return { map, auto };
+      }
+      function colCheck(S, k, tel) {
+        const j = S.map[k];
+        if (j < 0) return null;
+        const ne = S.rows
+            .map((r) => (r[j] ?? "").trim())
+            .filter((v) => v !== ""),
+          ex = [...new Set(ne)].slice(0, 3);
+        if (!ne.length) return { p: 0, lv: "bad", note: "kolom kosong", ex };
+        let p,
+          note = "";
+        if (has(M.num, k)) {
+          const nums = ne
+            .map((v) => (/^-?\d+,\d+$/.test(v) ? v.replace(",", ".") : v))
+            .filter(isNum);
+          p = nums.length / ne.length;
+          if (p < 0.95) note = "bukan angka";
+          const f = getF().find((x) => x[0] === k);
+          if (f && Array.isArray(f[3]) && nums.length) {
+            const lo = f[3][0],
+              hi = f[3][1],
+              out = nums.filter((v) => +v < lo || +v > hi).length / nums.length;
+            if (out > 0.2) {
+              note =
+                (note ? note + "; " : "") +
+                "banyak nilai di luar rentang wajar (" +
+                lo +
+                " sampai " +
+                hi +
+                ")";
+              p = Math.min(p, 1 - out);
+            }
+          }
+        } else {
+          const L = M.cat[k],
+            m = S.vm[k];
+          p =
+            ne.filter((v) => {
+              const n = norm({ [k]: v }, tel)[k];
+              return has(L, n) || (m && n in m && m[n] !== "");
+            }).length / ne.length;
+          if (p < 0.95) note = "nilai tidak sesuai kategori model";
+        }
+        return {
+          p,
+          lv: p >= 0.95 ? "ok" : p >= 0.5 ? "warn" : "bad",
+          note,
+          ex,
+        };
+      }
+      function suggestLv(k, v) {
+        const lv = Object.keys(M.cat[k]),
+          t = v.trim(),
+          nv = nk(t);
+        if (!nv) return "";
+        const m = lv.find((l) => nk(l) === nv);
+        if (m) return m;
+        const f = (x) => lv.find((l) => nk(l) === x),
+          Y = /^(yes|y|ya|true|t|1|benar|aktif)$/i,
+          N = /^(no|n|tidak|tdk|false|f|0|salah)$/i,
+          ly = f("yes") || f("1"),
+          ln = f("no") || f("0");
+        if (ly && ln) {
+          if (Y.test(t)) return ly;
+          if (N.test(t)) return ln;
+        }
+        if (nv.length >= 4) {
+          const c = lv.filter((l) => {
+            const x = nk(l);
+            return x.length >= 4 && (x.startsWith(nv) || nv.startsWith(x));
+          });
+          if (c.length === 1) return c[0];
+        }
+        return "";
+      }
+      function mkCtx(S) {
+        const feats = mfeats();
+        return {
+          S,
+          F0: getF(),
+          feats,
+          tel: telcoOf(M),
+          mapped: feats.filter((k) => S.map[k] >= 0),
+          miss: feats.filter((k) => S.map[k] < 0),
+        };
+      }
+      function mkRec(cx, r) {
+        const { S, F0, tel, mapped, miss } = cx,
+          o = {};
+        let w = "",
+          imp = 0;
+        mapped.forEach((k) => (o[k] = (r[S.map[k]] ?? "").trim()));
+        miss.forEach((k) => {
+          if (has(M.num, k)) o[k] = String(M.num[k].mean);
+        });
+        fixNum(o);
+        for (const k in M.num) {
+          if (S.map[k] < 0) continue;
+          if (o[k] === "") {
+            if (
+              (tel && k === "TotalCharges") ||
+              (M.sch && M.sch.zero && M.sch.zero.includes(k))
+            )
+              o[k] = "0";
+            else {
+              o[k] = String(M.num[k].mean);
+              imp++;
+            }
+          } else if (
+            !isNum(o[k]) ||
+            (parseFloat(o[k]) < 0 && F0.some((f) => f[0] === k && f[3][0] >= 0))
+          ) {
+            w = esc(lab(k)) + " tidak valid";
+            break;
+          }
+        }
+        const n = norm(o, tel);
+        if (!w)
+          for (const k of mapped) {
+            if (!has(M.cat, k)) continue;
+            const L = M.cat[k],
+              v = n[k];
+            if (v === "" && has(L, "(kosong)")) {
+              n[k] = "(kosong)";
+              continue;
+            }
+            if (has(L, v)) continue;
+            const m = S.vm[k];
+            if (m && v in m && m[v] !== "") n[k] = m[v];
+            else {
+              w = esc(lab(k)) + " “" + esc(v) + "” tidak dikenal";
+              break;
+            }
+          }
+        return { o, n, w, imp };
+      }
+      function batch() {
+        $("#main").innerHTML = `<h2>Unggah Data Pelanggan (CSV)</h2>
+ <div class="note" style="margin-bottom:8px">Nama kolom file tidak harus sama dengan template. Setelah file dibaca, cocokkan kolom file dengan fitur model dan sesuaikan nilai kategori bila perlu (pemisah koma, titik koma, atau tab).</div>
+ <div class="drop" id="dz">Seret & letakkan file CSV di sini atau <u>pilih file</u><div id="fn" class="note"></div></div><input type="file" id="fi" accept=".csv,text/csv" hidden>
+ <div id="bmap"></div>
+ <div class="row"><button class="btn" id="br">JALANKAN PREDIKSI</button><button class="btn o" id="bt">Unduh Template CSV</button></div><div id="berr"></div><div id="bres"></div>`;
+        let file = null,
+          BS = null,
+          tok = 0;
+        const dz = $("#dz"),
+          fi = $("#fi");
+        const fail = (m) => {
+          $("#berr").innerHTML =
+            `<div class="warn" style="border-color:var(--hi);color:var(--hi)">${m}</div>`;
+        };
+        dz.onclick = () => fi.click();
+        fi.onchange = () => pick(fi.files[0]);
+        dz.ondragover = (e) => e.preventDefault();
+        dz.ondrop = (e) => {
+          e.preventDefault();
+          pick(e.dataTransfer.files[0]);
+        };
+        const tmpl = () => {
+          if (!M.sch) return TEMPLATE;
+          const sc = M.sch,
+            cs = sc.F.map((f) => f[0]),
+            q = (v) =>
+              /[",\n]/.test(v || "")
+                ? '"' + String(v).replace(/"/g, '""') + '"'
+                : (v ?? "");
+          return [
+            (sc.id ? [sc.id] : []).concat(cs).join(","),
+            ...sc.sample.map((r) =>
+              (sc.id ? [q(r[sc.id])] : [])
+                .concat(cs.map((c) => q(r[c])))
+                .join(","),
+            ),
+          ].join("\n");
+        };
+        $("#bt").onclick = () => save("template_churnguard.csv", tmpl());
+        if (BATCH && BATCH.M === M) {
+          BS = BATCH;
+          file = { name: BATCH.fname };
+          $("#fn").textContent = BATCH.fname;
+          render();
+        }
+
+        async function pick(f) {
+          if (!f) return;
+          file = f;
+          BS = null;
+          BATCH = null;
+          const my = ++tok;
+          $("#fn").textContent = f.name;
+          $("#bmap").innerHTML = "";
+          $("#berr").innerHTML = "";
+          $("#bres").innerHTML = "";
+          if (!/\.csv$/i.test(f.name))
+            return fail("Hanya berkas .csv yang diterima.");
+          if (f.size > 5 * 1024 * 1024)
+            return fail("Ukuran berkas maksimal 5 MB.");
+          $("#bmap").innerHTML =
+            '<div class="note" style="margin-top:8px">Membaca berkas…</div>';
+          await tick();
+          try {
+            const rows = csvParse(await f.text());
+            if (my !== tok) return;
+            if (rows.length < 2)
+              throw new Error("Berkas kosong atau tidak memiliki baris data.");
+            const head = rows[0].map(
+              (x, i) =>
+                x.replace(/^["']|["']$/g, "").trim() || "kolom_" + (i + 1),
+            );
+            if (head.length < 2)
+              throw new Error(
+                "Berkas hanya terbaca " +
+                  head.length +
+                  " kolom. Pastikan pemisah kolom benar (koma, titik koma, atau tab).",
+              );
+            const am = autoMap(mfeats(), head, rows.slice(1)),
+              idn = M.sch ? M.sch.id : "customerID";
+            let idc = idn ? head.findIndex((h) => nk(h) === nk(idn)) : -1;
+            if (idc < 0) idc = head.findIndex((h) => IDN(h));
+            const nmc = head.findIndex(
+              (h, i) => i !== idc && /nama|name/i.test(h),
+            );
+            BS = {
+              head,
+              rows: rows.slice(1),
+              map: am.map,
+              auto: am.auto,
+              idc,
+              nmc,
+              vm: {},
+              fname: f.name,
+              M,
+            };
+            BATCH = BS;
+            render();
+            autoFix();
+            render();
+            await $("#br").onclick();
+          } catch (e) {
+            if (my !== tok) return;
+            $("#bmap").innerHTML = "";
+            fail(esc((e && e.message) || e));
+          }
+        }
+
+        function render() {
+          const S = BS,
+            feats = mfeats(),
+            tel = telcoOf(M),
+            box = $("#bmap");
+          const opt = (sel, none) =>
+            `<option value="-1"${sel < 0 ? " selected" : ""}>${none}</option>` +
+            S.head
+              .map(
+                (h, i) =>
+                  `<option value="${i}"${i === sel ? " selected" : ""}>${esc(h)}</option>`,
+              )
+              .join("");
+          const un = [],
+            many = [];
+          feats
+            .filter((k) => has(M.cat, k) && S.map[k] >= 0)
+            .forEach((k) => {
+              const j = S.map[k],
+                L = M.cat[k],
+                cnt = new Map();
+              S.rows.forEach((r) => {
+                const v = norm({ [k]: r[j] ?? "" }, tel)[k];
+                cnt.set(v, (cnt.get(v) || 0) + 1);
+              });
+              const bad = [...cnt].filter(
+                ([v]) => !(has(L, v) || (v === "" && has(L, "(kosong)"))),
+              );
+              if (!bad.length) return;
+              if (cnt.size > 30) {
+                many.push([k, cnt.size]);
+                return;
+              }
+              const m = (S.vm[k] = S.vm[k] || Object.create(null));
+              bad
+                .sort((a, b) => b[1] - a[1])
+                .forEach(([v, c]) => {
+                  if (!(v in m)) m[v] = suggestLv(k, v);
+                  un.push({ k, v, c });
+                });
+            });
+          const CK = {},
+            dup = {};
+          feats.forEach((k) => {
+            const j = S.map[k];
+            if (j >= 0) (dup[j] = dup[j] || []).push(k);
+          });
+          feats.forEach((k) => {
+            CK[k] = colCheck(S, k, tel);
+            const j = S.map[k];
+            if (CK[k] && dup[j].length > 1 && CK[k].lv === "ok")
+              CK[k].lv = "warn";
+          });
+          const rowsH = feats
+            .map((k) => {
+              const j = S.map[k],
+                isN = has(M.num, k),
+                c = CK[k],
+                d =
+                  j >= 0 && dup[j].length > 1
+                    ? dup[j]
+                        .filter((x) => x !== k)
+                        .map(lab)
+                        .join(", ")
+                    : "";
+              const stt = !c
+                ? `<span class="note">${isN ? "tidak ada: diisi rata-rata data latih" : "tidak ada: diabaikan"}</span>`
+                : `<span class="${c.lv === "ok" ? "tl" : c.lv === "warn" ? "tm" : "tc"}"><b>${Math.round(c.p * 100)}% cocok</b></span>${S.auto[k] ? ' <span class="note">· otomatis</span>' : ""}<div class="note">${esc([c.note, d ? "kolom ini juga dipakai: " + d : ""].filter(Boolean).join("; "))}</div>`;
+              return `<tr><td>${esc(lab(k))}<div class="note">${isN ? "Angka" : "Kategori"}</div></td><td><select data-f="${esc(k)}">${opt(j, "(tidak ada)")}</select></td><td class="note">${c ? esc(c.ex.join(", ")) : ""}</td><td>${stt}</td></tr>`;
+            })
+            .join("");
+          const badK = feats.filter((k) => CK[k] && CK[k].lv === "bad");
+          const badH = badK.length
+            ? errBox(
+                "Kolom berikut tampak tidak cocok dengan fiturnya: " +
+                  badK
+                    .map(
+                      (k) =>
+                        lab(k) +
+                        " (kolom “" +
+                        S.head[S.map[k]] +
+                        "”, " +
+                        Math.round(CK[k].p * 100) +
+                        "% sesuai)",
+                    )
+                    .join("; ") +
+                  ". Periksa pemetaan agar data tidak masuk ke kolom yang salah.",
+              ) +
+              `<label style="display:block;margin-top:6px"><input type="checkbox" id="bforce" style="width:auto"${S.force ? " checked" : ""}> Tetap jalankan walau ada kolom yang tidak cocok</label>`
+            : "";
+          const shown = un.slice(0, 60),
+            nAuto = un.filter((x) => S.vm[x.k][x.v]).length;
+          const vmH = un.length
+            ? `<details open style="margin-top:10px"><summary class="note" style="cursor:pointer">Penyesuaian nilai kategori (${un.length} nilai belum sama dengan kategori model${nAuto ? `, ${nAuto} dicocokkan otomatis` : ""})</summary>
+   <div class="note" style="margin:6px 0">Pilih kategori model yang setara. Baris dengan nilai “(lewati baris)” tidak diprediksi.</div>
+   <div class="sc"><table><tr><th>Fitur</th><th>Nilai di file</th><th>Jumlah baris</th><th>Dianggap sebagai</th></tr>${shown
+     .map(
+       (x) =>
+         `<tr><td>${esc(lab(x.k))}</td><td>${x.v === "" ? "<i>(kosong)</i>" : esc(x.v)}</td><td>${x.c}</td><td><select data-k="${esc(x.k)}" data-v="${esc(x.v)}"><option value=""${S.vm[x.k][x.v] === "" ? " selected" : ""}>(lewati baris)</option>${Object.keys(
+           M.cat[x.k],
+         )
+           .map(
+             (l) =>
+               `<option value="${esc(l)}"${S.vm[x.k][x.v] === l ? " selected" : ""}>${esc(l)}</option>`,
+           )
+           .join("")}</select></td></tr>`,
+     )
+     .join(
+       "",
+     )}</table></div>${un.length > shown.length ? `<div class="note">Menampilkan 60 nilai teratas; sisanya dilewati.</div>` : ""}</details>`
+            : "";
+          const manyH = many
+            .map(([k, n]) =>
+              errBox(
+                "Kolom untuk “" +
+                  lab(k) +
+                  "” memiliki " +
+                  n +
+                  " nilai berbeda; kemungkinan bukan kolom yang tepat. Baris dengan nilai di luar kategori model akan dilewati.",
+              ),
+            )
+            .join("");
+          box.innerHTML = `<div class="note" style="margin-top:10px">Terbaca ${S.rows.length.toLocaleString("id-ID")} baris dan ${S.head.length} kolom. Kolom dan nilai dicocokkan otomatis, lalu prediksi dijalankan.</div>
+    <details id="badv"${S.adv ? " open" : ""} style="margin-top:8px"><summary class="note" style="cursor:pointer">Pengaturan lanjutan (opsional): ubah pencocokan, lalu klik JALANKAN PREDIKSI</summary>
+    <div class="fg"><div><label for="bid">Kolom ID pelanggan (opsional, label hasil batch)</label><select id="bid">${opt(S.idc, "(tidak ada)")}</select></div><div><label for="bnm">Kolom nama pelanggan (opsional, untuk pencarian di Prediksi Individu)</label><select id="bnm">${opt(S.nmc, "(tidak ada)")}</select></div></div>
+   <div class="sc" style="margin-top:8px"><table><tr><th>Fitur model</th><th>Kolom di file</th><th>Contoh nilai</th><th>Kecocokan isi</th></tr>${rowsH}</table></div>${badH}${manyH}${vmH}</details>`;
+          $("#badv").ontoggle = (e) => {
+            S.adv = e.target.open;
+          };
+          if ($("#bforce"))
+            $("#bforce").onchange = (e) => {
+              S.force = e.target.checked;
+            };
+          $("#bid").onchange = (e) => {
+            S.idc = +e.target.value;
+          };
+          $("#bnm").onchange = (e) => {
+            S.nmc = +e.target.value;
+          };
+          box.querySelectorAll("[data-f]").forEach(
+            (s) =>
+              (s.onchange = () => {
+                const k = s.dataset.f;
+                S.map[k] = +s.value;
+                delete S.auto[k];
+                S.notes = [];
+                render();
+              }),
+          );
+          box.querySelectorAll("[data-k]").forEach(
+            (s) =>
+              (s.onchange = () => {
+                S.vm[s.dataset.k][s.dataset.v] = s.value;
+                S.notes = [];
+                render();
+              }),
+          );
+        }
+
+        function autoFix() {
+          const S = BS,
+            feats = mfeats(),
+            tel = telcoOf(M),
+            notes = [],
+            miss = [];
+          feats.forEach((k) => {
+            const c = colCheck(S, k, tel);
+            if (c && c.lv === "bad") {
+              notes.push(
+                esc(lab(k)) +
+                  " tidak memakai kolom “" +
+                  esc(S.head[S.map[k]]) +
+                  "” karena isinya tidak cocok",
+              );
+              S.map[k] = -1;
+              delete S.auto[k];
+            }
+          });
+          feats.forEach((k) => {
+            if (S.map[k] < 0) miss.push(lab(k));
+          });
+          let adj = 0,
+            skip = 0;
+          const ex = [];
+          for (const k in S.vm) {
+            if (S.map[k] < 0) continue;
+            for (const v in S.vm[k]) {
+              const t = S.vm[k][v];
+              if (t) {
+                adj++;
+                const e1 = esc((v === "" ? "(kosong)" : v) + " → " + t);
+                if (ex.length < 3 && !ex.includes(e1)) ex.push(e1);
+              } else skip++;
+            }
+          }
+          if (adj)
+            notes.push(
+              adj +
+                " nilai kategori disesuaikan otomatis" +
+                (ex.length ? " (mis. " + ex.join(", ") + ")" : ""),
+            );
+          if (skip)
+            notes.push(
+              skip + " nilai tidak dikenali; baris dengan nilai itu dilewati",
+            );
+          S.notes = notes;
+        }
+        $("#br").onclick = async () => {
+          const E = $("#berr");
+          E.innerHTML = "";
+          $("#bres").innerHTML = "";
+          if (!file) return fail("Pilih berkas CSV terlebih dahulu.");
+          if (!BS)
+            return fail(
+              "Berkas belum selesai dibaca atau tidak valid. Tunggu sebentar atau pilih ulang.",
+            );
+          const S = BS,
+            F0 = getF(),
+            feats = mfeats(),
+            tel = telcoOf(M),
+            mf = F0.filter((f) => f[5] && feats.includes(f[0])).slice(0, 2),
+            mh = mf.map((f) => f[1]);
+          const mapped = feats.filter((k) => S.map[k] >= 0),
+            miss = feats.filter((k) => S.map[k] < 0),
+            idl = S.idc >= 0 ? S.head[S.idc] : "";
+          if (!mapped.length)
+            return fail(
+              "Belum ada kolom file yang dicocokkan dengan fitur model. Pilih kolom pada pengaturan di atas.",
+            );
+          const badC = mapped.filter((k) => {
+            const c = colCheck(S, k, tel);
+            return c && c.lv === "bad";
+          });
+          if (badC.length && !S.force)
+            return fail(
+              "Prediksi dihentikan karena kolom berikut tampak tidak cocok: <b>" +
+                badC
+                  .map(
+                    (k) =>
+                      esc(lab(k)) + " (kolom “" + esc(S.head[S.map[k]]) + "”)",
+                  )
+                  .join(", ") +
+                "</b>. Perbaiki pemetaan, atau centang “Tetap jalankan” bila yakin.",
+            );
+          const t0 = performance.now(),
+            out = [],
+            bad = [],
+            prow = [],
+            ys = [],
+            ks = [];
+          let imp = 0;
+          const tcn = M.sch ? M.sch.target : "Churn",
+            posv = String(M.sch ? M.sch.pos : "Yes")
+              .trim()
+              .toLowerCase(),
+            tc = tcn ? S.head.findIndex((h) => nk(h) === nk(tcn)) : -1;
+          const cx = mkCtx(S);
+          S.rows.forEach((r, i) => {
+            const R = mkRec(cx, r);
+            imp += R.imp;
+            if (R.w) return bad.push(`baris ${i + 2}: ${R.w}`);
+            const o = R.o,
+              p = predictWith(M, R.n).prob,
+              rid = S.idc >= 0 ? (r[S.idc] ?? "").trim() : "";
+            out.push({
+              id: rid ? mask(rid) : "Baris " + (i + 2),
+              v: mf.map((f) => (S.map[f[0]] >= 0 ? o[f[0]] : "–")),
+              p,
+              c: cat(p),
+            });
+            prow.push({ n: R.n, p });
+            if (tc >= 0) {
+              const lv = String(r[tc] ?? "")
+                .trim()
+                .toLowerCase();
+              ys.push(lv === "" ? -1 : lv === posv ? 1 : 0);
+              ks.push(r.join("\u0001"));
+            }
+          });
+          if (bad.length)
+            E.innerHTML = `<div class="warn">${bad.length} baris dilewati: ${bad.slice(0, 5).join("; ")}${bad.length > 5 ? " …" : ""}</div>`;
+          if (imp)
+            E.innerHTML += `<div class="note">${imp} sel angka kosong diisi dengan nilai rata-rata data latih.</div>`;
+          if (miss.length)
+            E.innerHTML += `<div class="warn">${miss.length} dari ${feats.length} fitur tidak ada di file (${miss
+              .slice(0, 6)
+              .map((k) => esc(lab(k)))
+              .join(
+                ", ",
+              )}${miss.length > 6 ? " …" : ""}). Fitur angka memakai rata-rata data latih dan fitur kategori diabaikan, jadi akurasi bisa menurun${miss.length > feats.length / 2 ? "; lebih dari separuh fitur hilang, hasil kurang andal" : ""}.</div>`;
+          if (S.notes && S.notes.length)
+            E.innerHTML += `<div class="note" style="margin:6px 0">Penyesuaian otomatis: ${S.notes.join("; ")}.</div>`;
+          if (!out.length)
+            return fail(
+              "Tidak ada baris yang dapat diprediksi. Periksa pemetaan kolom dan nilai kategori.",
+            );
+          out.sort((a, b) => b.p - a.p);
+          lastRows = out;
+          PRED = {
+            M,
+            fname: file.name,
+            when: new Date().toLocaleString("id-ID"),
+            rows: prow,
+            skipped: bad.length,
+            mapped,
+          };
+          const ms = (performance.now() - t0).toFixed(0);
+          $("#bres").innerHTML =
+            `<h3>Hasil (diurutkan berdasarkan risiko) · ${out.length} pelanggan · ${ms} ms</h3><div class="sc"><table><tr><th>${esc(idl || "Baris")}</th>${mh.map((h) => "<th>" + esc(h) + "</th>").join("")}<th>Prob.</th><th>Kategori</th></tr>${out
+              .slice(0, 200)
+              .map(
+                (x) =>
+                  `<tr><td>${esc(x.id)}</td>${x.v.map((v) => "<td>" + esc(v) + "</td>").join("")}<td>${pct(x.p)}</td><td class="${CT[x.c]}">${CN[x.c]}</td></tr>`,
+              )
+              .join(
+                "",
+              )}</table></div>${out.length > 200 ? '<div class="note">Menampilkan 200 teratas; unduhan memuat semua baris.</div>' : ""}
+  <div class="row"><button class="btn o" id="dc">Unduh CSV</button><button class="btn o" id="dp">Cetak / simpan PDF</button></div><div id="bev"></div>`;
+          const q = (v) =>
+            /[",\n;]/.test(String(v))
+              ? '"' + String(v).replace(/"/g, '""') + '"'
+              : v;
+          $("#dc").onclick = () =>
+            save(
+              "hasil_prediksi_churn.csv",
+              [
+                idl || "baris",
+                ...mf.map((f) => f[0]),
+                "probabilitas",
+                "kategori",
+              ]
+                .map(q)
+                .join(",") +
+                "\n" +
+                out
+                  .map((x) =>
+                    [x.id, ...x.v, x.p.toFixed(4), CN[x.c]].map(q).join(","),
+                  )
+                  .join("\n"),
+            );
+          $("#dp").onclick = () => window.print();
+          if (tc >= 0 && ys.some((v) => v >= 0)) {
+            const EV = ys
+                .map((y, i) => ({ y, p: prow[i].p, k: ks[i] }))
+                .filter((e) => e.y >= 0),
+              bev = $("#bev");
+            let lastEv = null;
+            const dupN = (() => {
+              const z = new Set();
+              let d = 0;
+              EV.forEach((e) => {
+                if (z.has(e.k)) d++;
+                else z.add(e.k);
+              });
+              return d;
+            })();
+            const f3 = (x) => x.toFixed(3).replace(".", ","),
+              pc = (x) => (x * 100).toFixed(1).replace(".", ",") + "%",
+              nf0 = (x) => x.toLocaleString("id-ID");
+            bev.innerHTML = `<h3 style="margin-top:18px">Evaluasi terhadap label “${esc(S.head[tc])}” pada file</h3>
+   <div class="note" style="margin-bottom:8px">Kolom label hanya dipakai untuk menghitung kinerja di bawah ini dan tidak memengaruhi prediksi. Hasilnya menunjukkan seberapa baik model aktif bekerja pada data ini. Bila file ini termasuk data yang dipakai melatih model, angkanya terlalu optimis dan tidak boleh dilaporkan sebagai kinerja pada data baru.</div>
+   <div class="row" style="align-items:center;gap:14px;flex-wrap:wrap"><label for="evr" style="margin:0">Rasio biaya FN : FP</label><input id="evr" type="number" min="1" step="1" value="5" style="width:80px">${dupN ? `<label style="margin:0"><input type="checkbox" id="evd"> Abaikan ${nf0(dupN)} baris duplikat identik</label>` : ""}<button class="btn o" id="evc">Unduh ringkasan evaluasi (CSV)</button></div><div id="evb"></div>`;
+            const draw = () => {
+              const rt = Math.max(1, +$("#evr").value || 5),
+                dd = $("#evd") && $("#evd").checked;
+              let E = EV;
+              if (dd) {
+                const z = new Set();
+                E = EV.filter((e) => {
+                  if (z.has(e.k)) return false;
+                  z.add(e.k);
+                  return true;
+                });
+              }
+              const y = E.map((e) => e.y),
+                p = E.map((e) => e.p),
+                n = y.length,
+                P = y.reduce((a, b) => a + b, 0);
+              if (n < 30 || P === 0 || P === n) {
+                $("#evb").innerHTML =
+                  `<div class="warn" style="margin-top:8px">Evaluasi belum dapat dihitung: butuh minimal 30 baris berlabel dan kedua kelas harus muncul (ditemukan ${n} baris, ${P} churn).</div>`;
+                lastEv = null;
+                return;
+              }
+              const thr = cfg().threshold ?? cfg().low,
+                prev = P / n;
+              const cm = (t) => {
+                let tp = 0,
+                  fp = 0,
+                  fn = 0,
+                  tn = 0;
+                for (let i = 0; i < n; i++) {
+                  const h = p[i] >= t;
+                  if (y[i]) {
+                    h ? tp++ : fn++;
+                  } else {
+                    h ? fp++ : tn++;
+                  }
+                }
+                const rec = tp + fn ? tp / (tp + fn) : 0,
+                  pre = tp + fp ? tp / (tp + fp) : 0;
+                return {
+                  tp,
+                  fp,
+                  fn,
+                  tn,
+                  rec,
+                  pre,
+                  f1: rec + pre ? (2 * rec * pre) / (rec + pre) : 0,
+                  acc: (tp + tn) / n,
+                  flag: (tp + fp) / n,
+                  cost: rt * fn + fp,
+                };
+              };
+              const c1 = cm(thr),
+                c5 = cm(0.5),
+                pr = avgPrec(y, p),
+                ro = aucRoc(y, p),
+                br = p.reduce((a, v, i) => a + (v - y[i]) * (v - y[i]), 0) / n,
+                brRef = prev * (1 - prev),
+                mp = p.reduce((a, b) => a + b, 0) / n;
+              const idx = p.map((_, i) => i).sort((a, b) => p[a] - p[b]);
+              let ece = 0;
+              for (let b = 0; b < 10; b++) {
+                const a0 = Math.floor((b * n) / 10),
+                  a1 = Math.floor(((b + 1) * n) / 10);
+                if (a1 <= a0) continue;
+                let sp = 0,
+                  sy = 0;
+                for (let k = a0; k < a1; k++) {
+                  sp += p[idx[k]];
+                  sy += y[idx[k]];
+                }
+                ece +=
+                  ((a1 - a0) / n) * Math.abs(sp / (a1 - a0) - sy / (a1 - a0));
+              }
+              let bt = thr,
+                bc = Infinity;
+              for (let t = 0.02; t <= 0.95; t += 0.01) {
+                const c = cm(t).cost;
+                if (c < bc) {
+                  bc = c;
+                  bt = t;
+                }
+              }
+              const ord = p.map((_, i) => i).sort((a, b) => p[b] - p[a]),
+                cap = [0.1, 0.2, 0.3, 0.4, 0.5].map((k) => {
+                  const m = Math.floor(k * n);
+                  let tp = 0;
+                  for (let i = 0; i < m; i++) tp += y[ord[i]];
+                  return {
+                    k,
+                    m,
+                    rec: tp / P,
+                    pre: m ? tp / m : 0,
+                    lift: m ? tp / m / prev : 0,
+                  };
+                });
+              lastEv = {
+                n,
+                P,
+                prev,
+                thr,
+                pr,
+                ro,
+                br,
+                brRef,
+                ece,
+                mp,
+                c1,
+                c5,
+                bt: +bt.toFixed(2),
+                bc,
+                rt,
+              };
+              const kp = (l, v) =>
+                `<div class="card kpi"><small>${l}</small><b>${v}</b></div>`;
+              $("#evb").innerHTML =
+                `<div class="note" style="margin:8px 0">${nf0(n)} baris berlabel · churn aktual ${pc(prev)} · ambang aktif ${thr.toFixed(2).replace(".", ",")}</div>
+    <div class="grid k4">${kp("PR-AUC", f3(pr))}${kp("ROC-AUC", f3(ro))}${kp("Recall", f3(c1.rec))}${kp("Presisi", f3(c1.pre))}</div>
+    <div class="grid k4" style="margin-top:10px">${kp("Brier (acuan " + f3(brRef) + ")", f3(br))}${kp("ECE", f3(ece))}${kp("Rerata prediksi / aktual", f3(mp) + " / " + f3(prev))}${kp("Ditandai berisiko", pc(c1.flag))}</div>
+    <div class="grid g2" style="margin-top:12px"><div class="card sc"><h3>Matriks konfusi dan biaya</h3><table><tr><th>Ambang</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th><th>Recall</th><th>Presisi</th><th>F1</th><th>Biaya</th></tr>
+    <tr><td>${thr.toFixed(2).replace(".", ",")} (aktif)</td><td>${nf0(c1.tp)}</td><td>${nf0(c1.fp)}</td><td>${nf0(c1.fn)}</td><td>${nf0(c1.tn)}</td><td>${f3(c1.rec)}</td><td>${f3(c1.pre)}</td><td>${f3(c1.f1)}</td><td>${nf0(c1.cost)}</td></tr>
+    <tr><td>0,50</td><td>${nf0(c5.tp)}</td><td>${nf0(c5.fp)}</td><td>${nf0(c5.fn)}</td><td>${nf0(c5.tn)}</td><td>${f3(c5.rec)}</td><td>${f3(c5.pre)}</td><td>${f3(c5.f1)}</td><td>${nf0(c5.cost)}</td></tr></table>
+    <div class="note" style="margin-top:6px">Biaya = ${rt} × FN + 1 × FP. Ambang dengan biaya terendah pada data ini ${bt.toFixed(2).replace(".", ",")} (biaya ${nf0(bc)}); angka ini baru diketahui setelah melihat label, jadi hanya acuan, bukan pengganti ambang yang ditetapkan sebelumnya.</div></div>
+    <div class="card sc"><h3>Bila hanya sebagian pelanggan yang dihubungi</h3><table><tr><th>Dihubungi</th><th>Jumlah</th><th>Recall</th><th>Presisi</th><th>Lift</th></tr>${cap.map((c) => `<tr><td>${Math.round(c.k * 100)}% teratas</td><td>${nf0(c.m)}</td><td>${f3(c.rec)}</td><td>${f3(c.pre)}</td><td>${c.lift.toFixed(2).replace(".", ",")}</td></tr>`).join("")}</table>
+    <div class="note" style="margin-top:6px">Lift = presisi dibagi tingkat churn rata-rata; 1,00 sama dengan memilih acak.</div></div></div>
+    ${P / n > 0.5 || ro < 0.55 ? `<div class="warn" style="margin-top:10px">ROC-AUC mendekati 0,5 atau label sangat tidak seimbang. Periksa apakah kolom label dan nilai churn sudah benar.</div>` : ""}`;
+            };
+            $("#evr").oninput = draw;
+            if ($("#evd")) $("#evd").onchange = draw;
+            $("#evc").onclick = () => {
+              if (!lastEv) return;
+              const e = lastEv,
+                L = [
+                  ["metrik", "nilai"],
+                  ["baris_berlabel", e.n],
+                  ["churn_aktual", e.prev.toFixed(4)],
+                  ["pr_auc", e.pr.toFixed(4)],
+                  ["roc_auc", e.ro.toFixed(4)],
+                  ["brier", e.br.toFixed(4)],
+                  ["brier_acuan_prevalensi", e.brRef.toFixed(4)],
+                  ["ece", e.ece.toFixed(4)],
+                  ["rerata_prediksi", e.mp.toFixed(4)],
+                  ["ambang_aktif", e.thr],
+                  ["recall_ambang_aktif", e.c1.rec.toFixed(4)],
+                  ["presisi_ambang_aktif", e.c1.pre.toFixed(4)],
+                  ["f1_ambang_aktif", e.c1.f1.toFixed(4)],
+                  ["ditandai_ambang_aktif", e.c1.flag.toFixed(4)],
+                  ["rasio_biaya_fn_fp", e.rt],
+                  ["biaya_ambang_aktif", e.c1.cost],
+                  ["biaya_ambang_0.50", e.c5.cost],
+                  ["ambang_biaya_terendah", e.bt],
+                  ["biaya_terendah", e.bc],
+                ];
+              save(
+                "evaluasi_churnguard.csv",
+                L.map((r) => r.join(",")).join("\n"),
+              );
+            };
+            draw();
+          }
+
+          const h = st.get("cg_h_" + me.username, []);
+          h.unshift({
+            t: new Date().toLocaleString("id-ID"),
+            jenis: "Batch",
+            ringkas: `${out.length} baris (${file.name}); tinggi: ${out.filter((x) => x.c === "High").length}`,
+            prob: out.length
+              ? out.reduce((s, x) => s + x.p, 0) / out.length
+              : 0,
+            c: null,
+          });
+          st.set("cg_h_" + me.username, h.slice(0, 200));
+        };
+      }
+
+      function riwayat() {
+        const h = st.get("cg_h_" + me.username, []);
+        $("#main").innerHTML =
+          `<h2>Riwayat Prediksi</h2><div class="card sc">${h.length ? `<table><tr><th>Waktu</th><th>Jenis</th><th>Ringkasan</th><th>Prob.</th><th>Risiko</th></tr>${h.map((x) => `<tr><td>${esc(x.t)}</td><td>${x.jenis}</td><td>${esc(x.ringkas)}</td><td>${pct(x.prob)}${x.jenis === "Batch" ? " (rerata)" : ""}</td><td class="${x.c ? CT[x.c] : ""}">${x.c ? CN[x.c] : "–"}</td></tr>`).join("")}</table>` : '<p class="note">Belum ada riwayat. Lakukan prediksi terlebih dahulu.</p>'}</div>`;
+      }
+
+      const sig = (z) => 1 / (1 + Math.exp(-z)),
+        tick = () => new Promise((r) => setTimeout(r, 20));
+      function rnd(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const TELCO_KNOWN = [
+        "customerID",
+        "gender",
+        "SeniorCitizen",
+        "Partner",
+        "Dependents",
+        "tenure",
+        "PhoneService",
+        "MultipleLines",
+        "InternetService",
+        "OnlineSecurity",
+        "OnlineBackup",
+        "DeviceProtection",
+        "TechSupport",
+        "StreamingTV",
+        "StreamingMovies",
+        "Contract",
+        "PaperlessBilling",
+        "PaymentMethod",
+        "MonthlyCharges",
+        "TotalCharges",
+        "Churn",
+      ];
+      const isTelcoH = (h) =>
+        TELCO_KNOWN.filter((x) => x !== "customerID" && x !== "gender").every(
+          (k) => h.includes(k),
+        );
+      const ID1 = /[a-z](ID|Id)$/,
+        ID2 =
+          /(^|[_\s-])id$|^id([_\s-]|$)|row.?number|^index$|^no$|^nomor|^kode|^[a-z]?id$/i,
+        CODE = /zip|postal|post.?code|kode.?pos/i,
+        IDN = (n) => ID1.test(n) || ID2.test(n);
+      const errBox = (m) =>
+        `<div class="warn" style="border-color:var(--hi);color:var(--hi);margin-top:10px">${esc(m)}</div>`;
+      function analyze(text) {
+        const rows = csvParse(text);
+        if (rows.length < 51)
+          throw new Error("Data terlalu sedikit (minimal 50 baris).");
+        const h0 = rows[0].map(
+            (x, i) =>
+              x.replace(/^["']|["']$/g, "").trim() || "kolom_" + (i + 1),
+          ),
+          cn = fixHead(h0, TELCO_KNOWN),
+          telco = isTelcoH(cn);
+        let head = telco ? cn : h0;
+        head = head.map((h, i) =>
+          head.indexOf(h) < i ? h + "_" + (i + 1) : h,
+        );
+        if (head.length < 3)
+          throw new Error(
+            "Berkas hanya terbaca " +
+              head.length +
+              " kolom. Pastikan pemisah kolom benar (koma, titik koma, atau tab).",
+          );
+        const body = rows.slice(1).map((r) => {
+            const o = {};
+            head.forEach((h, j) => (o[h] = (r[j] ?? "").trim()));
+            return o;
+          }),
+          n = body.length,
+          prof = {};
+        head.forEach((h) => {
+          let nz = body.map((o) => o[h]).filter((v) => v !== "");
+          if (
+            nz.length &&
+            nz.every((v) => /^-?\d+([.,]\d+)?$/.test(v)) &&
+            nz.some((v) => v.includes(","))
+          ) {
+            body.forEach((o) => {
+              if (o[h] !== "") o[h] = o[h].replace(",", ".");
+            });
+            nz = body.map((o) => o[h]).filter((v) => v !== "");
+          }
+          const u = new Set(nz),
+            nn = nz.filter(isNum).length;
+          prof[h] = {
+            num:
+              nz.length > 0 &&
+              nn / nz.length >= 0.98 &&
+              u.size > 2 &&
+              !CODE.test(h),
+            u: u.size,
+            miss: n - nz.length,
+            int: nz.length > 0 && nz.every((v) => /^[-+]?\d+$/.test(v)),
+          };
+          prof[h].z =
+            prof[h].num &&
+            prof[h].int &&
+            prof[h].miss / n > 0.05 &&
+            nz.every((v) => +v >= 0);
+        });
+        const TG =
+          /^(churn|churned|exited|attrition|left|target|label|class|y|is_?churn|cancel(l)?ed)$/i;
+        const tg =
+          head.find((h) => TG.test(h) && prof[h].u === 2) ||
+          head.find((h) => TG.test(h)) ||
+          head[head.length - 1];
+        head.forEach((h) => {
+          const p = prof[h];
+          let why = "";
+          if (p.u === 0) why = "kosong";
+          else if (p.u === 1) why = "hanya satu nilai";
+          else if (p.miss > n / 2 && !p.z) why = "lebih dari 50% kosong";
+          else if ((IDN(h) || (p.int && p.u > n * 0.99)) && p.u > n / 2)
+            why = "kemungkinan kolom ID";
+          else if (!p.num && p.u > 30)
+            why = "terlalu banyak kategori (" + p.u + ")";
+          else if (telco && h === "gender")
+            why = "dibuang (hasil EDA dan ablasi)";
+          p.why = why;
+          p.use = !why;
+        });
+        const id =
+          head.find(
+            (h) =>
+              h !== tg &&
+              (IDN(h) || (prof[h].int && prof[h].u > n * 0.99)) &&
+              prof[h].u > n * 0.9 &&
+              !/row.?number|^index$/i.test(h),
+          ) || "";
+        return { head, body, prof, telco, n, tg, id };
+      }
+      function prep(A, c) {
+        const tel = A.telco,
+          keep = [],
+          y = [];
+        let skip = 0;
+        A.body.forEach((o) => {
+          const v = o[c.target];
+          if (v === c.pos) {
+            keep.push(o);
+            y.push(1);
+          } else if (v === c.neg) {
+            keep.push(o);
+            y.push(0);
+          } else skip++;
+        });
+        const pos = y.reduce((a, b) => a + b, 0);
+        if (pos < 20 || y.length - pos < 20)
+          throw new Error(
+            "Setiap kelas (churn dan tidak) harus minimal 20 baris.",
+          );
+        const nf = c.feats.filter((k) => A.prof[k].num),
+          cf = c.feats.filter((k) => !A.prof[k].num),
+          mean = {};
+        nf.forEach((k) => {
+          let s = 0,
+            m = 0;
+          keep.forEach((o) => {
+            if (isNum(o[k])) {
+              s += parseFloat(o[k]);
+              m++;
+            }
+          });
+          mean[k] = m ? s / m : 0;
+        });
+        let imp = 0;
+        const recs = keep.map((o) => {
+          const n = norm(o, tel),
+            r = {};
+          nf.forEach((k) => {
+            let v = n[k];
+            if (!isNum(v)) {
+              if (((tel && k === "TotalCharges") || A.prof[k].z) && v === "")
+                v = "0";
+              else {
+                v = String(mean[k]);
+                imp++;
+              }
+            }
+            r[k] = v;
+          });
+          cf.forEach((k) => {
+            r[k] = n[k] === "" ? "(kosong)" : n[k];
+          });
+          return r;
+        });
+        return { recs, y, skip, imp, nf, cf, keep };
+      }
+      function edaOf(recs, y, Mn, ord) {
+        const n = y.length,
+          pos = y.reduce((a, b) => a + b, 0),
+          r3 = (x) => Math.round(x * 1000) / 1000,
+          numk = ord.filter((k) => k in Mn.num),
+          catk = ord.filter((k) => k in Mn.cat);
+        const col = (k) => recs.map((r) => parseFloat(r[k])),
+          mean = (a) => a.reduce((s, v) => s + v, 0) / (a.length || 1);
+        const pr = (a, b) => {
+          const ma = mean(a),
+            mb = mean(b);
+          let sab = 0,
+            sa = 0,
+            sb = 0;
+          for (let i = 0; i < a.length; i++) {
+            const x = a[i] - ma,
+              z = b[i] - mb;
+            sab += x * z;
+            sa += x * x;
+            sb += z * z;
+          }
+          return sa && sb ? sab / Math.sqrt(sa * sb) : 0;
+        };
+        const bin = (v, k) => {
+          const s = v.slice().sort((a, b) => a - b),
+            e = [
+              ...new Set(
+                Array.from(
+                  { length: k - 1 },
+                  (_, i) => s[Math.floor((s.length * (i + 1)) / k)],
+                ),
+              ),
+            ],
+            f = (x) => String(+x.toFixed(2));
+          const idx = v.map((x) => {
+              let j = 0;
+              while (j < e.length && x > e[j]) j++;
+              return j;
+            }),
+            lb = e.map((x, i) =>
+              i === 0 ? "≤ " + f(x) : f(e[i - 1]) + " – " + f(x),
+            );
+          lb.push(e.length ? "> " + f(e[e.length - 1]) : "semua");
+          return { idx, lb };
+        };
+        const feat = {},
+          add = (k, idx, lb) => {
+            const nn = lb.map(() => 0),
+              cc = lb.map(() => 0);
+            idx.forEach((j, i) => {
+              nn[j]++;
+              cc[j] += y[i];
+            });
+            feat[k] = { lb, nn, cc };
+          };
+        numk.forEach((k) => {
+          const b = bin(col(k), 5);
+          add(k, b.idx, b.lb);
+        });
+        catk.forEach((k) => {
+          const lv = Object.keys(Mn.cat[k]),
+            m = {};
+          lv.forEach((l, j) => (m[l] = j));
+          add(
+            k,
+            recs.map((r) => m[r[k]] ?? 0),
+            lv,
+          );
+        });
+        const cat = {},
+          V = {};
+        for (const k in feat) {
+          const { lb, nn, cc } = feat[k],
+            ix = lb.map((_, j) => j).filter((j) => nn[j] > 0);
+          if (ix.length >= 2) {
+            let chi = 0;
+            ix.forEach((j) => {
+              const e1 = (nn[j] * pos) / n,
+                e0 = (nn[j] * (n - pos)) / n;
+              if (e1) chi += (cc[j] - e1) ** 2 / e1;
+              if (e0) chi += (nn[j] - cc[j] - e0) ** 2 / e0;
+            });
+            V[k] = Math.sqrt(chi / n);
+          }
+          const o = {};
+          ix.sort((a, b) => nn[b] - nn[a])
+            .slice(0, 12)
+            .forEach(
+              (j) => (o[lb[j]] = Math.round((cc[j] / nn[j]) * 1000) / 10),
+            );
+          cat[k] = o;
+        }
+        const v = Object.fromEntries(
+          Object.entries(V)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 8)
+            .map(([k, x]) => [k, r3(x)]),
+        );
+        let hist = null;
+        if (numk.length) {
+          const k = numk[0],
+            a = col(k),
+            mn = Math.min(...a),
+            mx = Math.max(...a),
+            w = (mx - mn) / 12 || 1,
+            h0 = Array(12).fill(0),
+            h1 = Array(12).fill(0);
+          a.forEach((x, i) => {
+            const j = Math.min(11, Math.floor((x - mn) / w));
+            (y[i] ? h1 : h0)[j]++;
+          });
+          hist = { k, mn, w, h0, h1 };
+        }
+        const nm = numk.slice(0, 3),
+          ser = [...nm.map(col), y];
+        return {
+          n,
+          churn: pos / n,
+          m: numk.slice(0, 2).map((k) => [k, mean(col(k))]),
+          cat,
+          v,
+          hist,
+          corr: { names: nm, m: ser.map((a) => ser.map((b) => r3(pr(a, b)))) },
+        };
+      }
+      function makeSch(A, c, recs, y, Mn, keep) {
+        Mn.sch = { telco: A.telco };
+        const ks = [...Object.keys(Mn.num), ...Object.keys(Mn.cat)],
+          imp = {};
+        ks.forEach((k) => (imp[k] = 0));
+        const stp = Math.ceil(recs.length / 3000);
+        for (let i = 0; i < recs.length; i += stp)
+          predictWith(Mn, recs[i]).shap.forEach((x) => {
+            imp[x.k] += Math.abs(x.p);
+          });
+        const ord = ks.slice().sort((a, b) => imp[b] - imp[a]),
+          top = new Set(ord.slice(0, 6));
+        let FF;
+        if (A.telco)
+          FF = F.filter((f) => f[0] === "gender" || ks.includes(f[0]));
+        else
+          FF = c.feats.map((k) => {
+            if (k in Mn.num) {
+              const v = recs.map((r) => parseFloat(r[k])).sort((a, b) => a - b),
+                mn = v[0],
+                mx = v[v.length - 1],
+                sp = mx - mn || 1,
+                lo =
+                  mn >= 0
+                    ? Math.max(0, Math.floor(mn - 0.1 * sp))
+                    : Math.floor(mn - 0.1 * sp),
+                hi = Math.ceil(mx + 0.1 * sp),
+                md = Math.round(v[Math.floor(v.length / 2)] * 100) / 100;
+              return [k, k, "num", [lo, hi], md, top.has(k) ? 1 : 0];
+            }
+            const cnt = {};
+            recs.forEach((r) => (cnt[r[k]] = (cnt[r[k]] || 0) + 1));
+            const lv = Object.keys(Mn.cat[k]).sort(
+              (a, b) => (cnt[b] || 0) - (cnt[a] || 0),
+            );
+            return [k, k, "sel", lv, lv[0], top.has(k) ? 1 : 0];
+          });
+        const sample = keep.slice(0, 3).map((o) => {
+          const r = {};
+          if (c.id) r[c.id] = o[c.id];
+          FF.forEach((f) => (r[f[0]] = o[f[0]]));
+          return r;
+        });
+        return {
+          telco: A.telco,
+          zero: c.feats.filter((k) => A.prof[k].z),
+          target: c.target,
+          pos: c.pos,
+          id: c.id || null,
+          F: FF,
+          sample,
+          eda: edaOf(
+            recs,
+            y,
+            Mn,
+            A.telco
+              ? ["tenure", "MonthlyCharges", "TotalCharges"]
+                  .filter((k) => k in Mn.num)
+                  .concat(
+                    ord.filter(
+                      (k) =>
+                        !["tenure", "MonthlyCharges", "TotalCharges"].includes(
+                          k,
+                        ),
+                    ),
+                  )
+              : ord,
+          ),
+        };
+      }
+      function mkSpec(recs, NUMF, CATF) {
+        const num = {},
+          lev = {},
+          cols = [];
+        NUMF.forEach((k) => {
+          const v = recs.map((r) => parseFloat(r[k])),
+            m = v.reduce((a, b) => a + b, 0) / v.length,
+            s =
+              Math.sqrt(
+                v.reduce((a, b) => a + (b - m) * (b - m), 0) / v.length,
+              ) || 1;
+          num[k] = { m, s };
+        });
+        CATF.forEach((k) => {
+          const l = [...new Set(recs.map((r) => r[k]))].sort();
+          lev[k] = l;
+          (l.length === 2 ? [l[1]] : l).forEach((x) => cols.push([k, x]));
+        });
+        return {
+          nf: NUMF,
+          cf: CATF,
+          num,
+          lev,
+          cols,
+          p: 1 + NUMF.length + cols.length,
+        };
+      }
+      function design(sp, recs) {
+        const NUMF = sp.nf;
+        return recs.map((r) => {
+          const i = [0],
+            v = [1];
+          NUMF.forEach((k, j) => {
+            i.push(1 + j);
+            v.push((parseFloat(r[k]) - sp.num[k].m) / sp.num[k].s);
+          });
+          sp.cols.forEach((c, j) => {
+            if (r[c[0]] === c[1]) {
+              i.push(1 + NUMF.length + j);
+              v.push(1);
+            }
+          });
+          return { i, v };
+        });
+      }
+      function solve(H, g, p) {
+        const A = Array.from({ length: p }, (_, r) => {
+          const row = new Float64Array(p + 1);
+          for (let c = 0; c < p; c++) row[c] = H[r * p + c];
+          row[p] = g[r];
+          return row;
+        });
+        for (let c = 0; c < p; c++) {
+          let m = c;
+          for (let r = c + 1; r < p; r++)
+            if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+          [A[c], A[m]] = [A[m], A[c]];
+          const d = A[c][c] || 1e-12;
+          for (let r = c + 1; r < p; r++) {
+            const f = A[r][c] / d;
+            if (f) for (let k = c; k <= p; k++) A[r][k] -= f * A[c][k];
+          }
+        }
+        const x = new Float64Array(p);
+        for (let r = p - 1; r >= 0; r--) {
+          let s = A[r][p];
+          for (let k = r + 1; k < p; k++) s -= A[r][k] * x[k];
+          x[r] = s / (A[r][r] || 1e-12);
+        }
+        return x;
+      }
+      function fitLR(D, y, p, lam) {
+        const w = new Float64Array(p);
+        for (let it = 0; it < 30; it++) {
+          const g = new Float64Array(p),
+            H = new Float64Array(p * p);
+          for (let n = 0; n < D.length; n++) {
+            const { i, v } = D[n];
+            let z = 0;
+            for (let a = 0; a < i.length; a++) z += v[a] * w[i[a]];
+            const q = sig(z),
+              r = q - y[n],
+              wt = Math.max(q * (1 - q), 1e-9);
+            for (let a = 0; a < i.length; a++) {
+              g[i[a]] += r * v[a];
+              for (let b = 0; b < i.length; b++)
+                H[i[a] * p + i[b]] += wt * v[a] * v[b];
+            }
+          }
+          for (let j = 1; j < p; j++) {
+            g[j] += lam * w[j];
+            H[j * p + j] += lam;
+          }
+          const d = solve(H, g, p);
+          let mx = 0;
+          for (let j = 0; j < p; j++) {
+            w[j] -= d[j];
+            mx = Math.max(mx, Math.abs(d[j]));
+          }
+          if (mx < 1e-7) break;
+        }
+        return w;
+      }
+      const probs = (D, w) =>
+        D.map(({ i, v }) => {
+          let z = 0;
+          for (let a = 0; a < i.length; a++) z += v[a] * w[i[a]];
+          return sig(z);
+        });
+      function aucRoc(y, p) {
+        const idx = p.map((_, k) => k).sort((a, b) => p[a] - p[b]),
+          rk = new Array(p.length);
+        let k = 0;
+        while (k < idx.length) {
+          let e = k;
+          while (e + 1 < idx.length && p[idx[e + 1]] === p[idx[k]]) e++;
+          const av = (k + e) / 2 + 1;
+          for (let t = k; t <= e; t++) rk[idx[t]] = av;
+          k = e + 1;
+        }
+        let n1 = 0,
+          sr = 0;
+        y.forEach((v, t) => {
+          if (v) {
+            n1++;
+            sr += rk[t];
+          }
+        });
+        return (sr - (n1 * (n1 + 1)) / 2) / (n1 * (y.length - n1));
+      }
+      function avgPrec(y, p) {
+        const idx = p.map((_, k) => k).sort((a, b) => p[b] - p[a]),
+          P = y.reduce((a, b) => a + b, 0);
+        let tp = 0,
+          fp = 0,
+          ap = 0,
+          pr0 = 0,
+          k = 0;
+        while (k < idx.length) {
+          let e = k;
+          while (e + 1 < idx.length && p[idx[e + 1]] === p[idx[k]]) e++;
+          for (let t = k; t <= e; t++) {
+            if (y[idx[t]]) tp++;
+            else fp++;
+          }
+          const R = tp / P;
+          ap += (R - pr0) * (tp / (tp + fp));
+          pr0 = R;
+          k = e + 1;
+        }
+        return ap;
+      }
+      function clsm(y, p, t) {
+        let tp = 0,
+          fp = 0,
+          fn = 0,
+          tn = 0;
+        y.forEach((v, k) => {
+          const q = p[k] >= t;
+          if (v && q) tp++;
+          else if (v) fn++;
+          else if (q) fp++;
+          else tn++;
+        });
+        const pr = tp / (tp + fp || 1),
+          rc = tp / (tp + fn || 1);
+        return {
+          prec: pr,
+          recall: rc,
+          f1: (2 * pr * rc) / (pr + rc || 1),
+          acc: (tp + tn) / y.length,
+          tp,
+          fp,
+          fn,
+          tn,
+        };
+      }
+      function buildM(sp, w, recs) {
+        const NUMF = sp.nf,
+          CATF = sp.cf;
+        const nm = { num: {}, cat: {}, exp: {} };
+        let se = 0;
+        NUMF.forEach((k, j) => {
+          nm.num[k] = { w: w[1 + j] / sp.num[k].s, mean: sp.num[k].m };
+        });
+        CATF.forEach((k) => {
+          const d = {};
+          sp.lev[k].forEach((l) => (d[l] = 0));
+          sp.cols.forEach((c, j) => {
+            if (c[0] === k) d[c[1]] = w[1 + NUMF.length + j];
+          });
+          const cnt = {};
+          recs.forEach((r) => (cnt[r[k]] = (cnt[r[k]] || 0) + 1));
+          const e = sp.lev[k].reduce(
+            (s, l) => s + (d[l] * (cnt[l] || 0)) / recs.length,
+            0,
+          );
+          nm.cat[k] = d;
+          nm.exp[k] = e;
+          se += e;
+        });
+        nm.intercept = w[0];
+        nm.base_logit = w[0] + se;
+        return nm;
+      }
+      async function trainFrom(A, c, say) {
+        const { recs, y, skip, imp, nf, cf, keep } = prep(A, c),
+          n = y.length,
+          R = rnd(42),
+          lam = 1;
+        const shuf = (a) => {
+          for (let k = a.length - 1; k > 0; k--) {
+            const j = Math.floor(R() * (k + 1));
+            [a[k], a[j]] = [a[j], a[k]];
+          }
+          return a;
+        };
+        const i1 = shuf(y.map((v, k) => k).filter((k) => y[k])),
+          i0 = shuf(y.map((v, k) => k).filter((k) => !y[k])),
+          n1 = Math.round(i1.length * 0.2),
+          n0 = Math.round(i0.length * 0.2);
+        const te = [...i1.slice(0, n1), ...i0.slice(0, n0)],
+          tr = [...i1.slice(n1), ...i0.slice(n0)];
+        const Ar = tr.map((k) => recs[k]),
+          Ay = tr.map((k) => y[k]),
+          Br = te.map((k) => recs[k]),
+          By = te.map((k) => y[k]);
+        say("Menyiapkan data…");
+        await tick();
+        const sp = mkSpec(Ar, nf, cf),
+          DA = design(sp, Ar),
+          DB = design(sp, Br);
+        say("Melatih model pada data latih (80%)…");
+        await tick();
+        const w = fitLR(DA, Ay, sp.p, lam),
+          pB = probs(DB, w);
+        say("Menentukan ambang biaya 5:1 (validasi silang 5 lipatan)…");
+        await tick();
+        const oof = new Array(Ay.length),
+          fold = new Array(Ay.length);
+        Ay.forEach((v, k) => k);
+        let c1 = 0,
+          c0 = 0;
+        Ay.forEach((v, k) => {
+          fold[k] = v ? c1++ % 5 : c0++ % 5;
+        });
+        for (let f = 0; f < 5; f++) {
+          const trn = [],
+            tst = [];
+          Ay.forEach((v, k) => (fold[k] === f ? tst : trn).push(k));
+          const wf = fitLR(
+              trn.map((k) => DA[k]),
+              trn.map((k) => Ay[k]),
+              sp.p,
+              lam,
+            ),
+            pf = probs(
+              tst.map((k) => DA[k]),
+              wf,
+            );
+          tst.forEach((k, j) => (oof[k] = pf[j]));
+          await tick();
+        }
+        let thr = 0.5,
+          best = 1e18;
+        for (let t = 0.05; t < 0.955; t += 0.01) {
+          const m = clsm(Ay, oof, t),
+            c = 5 * m.fn + m.fp;
+          if (c < best) {
+            best = c;
+            thr = Math.round(t * 100) / 100;
+          }
+        }
+        const mt = clsm(By, pB, thr),
+          m5 = clsm(By, pB, 0.5),
+          cmp =
+            Object.keys(M.num).every((k) => nf.includes(k)) &&
+            Object.keys(M.cat).every((k) => cf.includes(k)),
+          pOld = cmp ? Br.map((r) => predictWith(M, r).prob) : null;
+        say("Melatih model akhir pada seluruh data…");
+        await tick();
+        const spA = mkSpec(recs, nf, cf),
+          wF = fitLR(design(spA, recs), y, spA.p, lam);
+        const Mn = buildM(spA, wF, recs);
+        Mn.sch = makeSch(A, c, recs, y, Mn, keep);
+        return {
+          M: Mn,
+          info: {
+            tgl: new Date().toLocaleString("id-ID"),
+            n,
+            skip,
+            imp,
+            telco: A.telco,
+            file: c.fileName,
+            target: c.target,
+            nfeat: nf.length + cf.length,
+            nTest: te.length,
+            churn: y.reduce((a, b) => a + b, 0) / n,
+            thr,
+            baru: {
+              roc: aucRoc(By, pB),
+              pr: avgPrec(By, pB),
+              recall: mt.recall,
+              prec: mt.prec,
+              f1: mt.f1,
+              rec5: m5.recall,
+              prec5: m5.prec,
+            },
+            lama: pOld
+              ? {
+                  roc: aucRoc(By, pOld),
+                  pr: avgPrec(By, pOld),
+                  ...clsm(By, pOld, thr),
+                }
+              : null,
+          },
+        };
+      }
+      const f3 = (x) => x.toFixed(3).replace(".", ",");
+      function metTable(I) {
+        const a = I.baru,
+          b = I.lama,
+          z = b || { pr: 0, roc: 0, recall: 0, prec: 0, f1: 0 },
+          rows = [
+            ["PR-AUC", a.pr, z.pr],
+            ["ROC-AUC", a.roc, z.roc],
+            ["Recall churn", a.recall, z.recall],
+            ["Precision churn", a.prec, z.prec],
+            ["F1 churn", a.f1, z.f1],
+          ];
+        return `<div class="sc"><table><tr><th>Metrik (data uji ${I.nTest} pelanggan, ambang ${String(I.thr).replace(".", ",")})</th><th>Model baru</th>${b ? "<th>Model sebelumnya</th>" : ""}</tr>${rows.map((r) => `<tr><td>${r[0]}</td><td><b>${f3(r[1])}</b></td>${b ? `<td>${f3(r[2])}</td>` : ""}</tr>`).join("")}</table></div>
+ <div class="note" style="margin-top:6px">Pada ambang 0,50: recall ${f3(a.rec5)}, precision ${f3(a.prec5)}. Data: ${I.n} pelanggan${I.skip ? ` (${I.skip} baris dilewati karena tidak valid)` : ""}${I.imp ? `, ${I.imp} sel angka kosong diisi rata-rata` : ""}, churn ${pct(I.churn)}.<br>${b ? "Model sebelumnya mungkin sudah pernah melihat sebagian baris uji ini saat dilatih, jadi angkanya bisa sedikit lebih optimistis daripada model baru." : "Model sebelumnya memakai fitur yang berbeda, jadi tidak dibandingkan."}</div>`;
+      }
+      let TRAIN = null,
+        TA = null,
+        TC = null,
+        TERR = "",
+        TTOK = 0;
+      async function cfgInit(f) {
+        const tok = ++TTOK,
+          box = $("#tcfg");
+        TA = null;
+        TC = null;
+        TERR = "";
+        if (!box) return;
+        box.innerHTML = "";
+        if (!f || !/\.csv$/i.test(f.name) || f.size > 20 * 1024 * 1024) return;
+        box.innerHTML =
+          '<div class="note" style="margin-top:8px">Membaca berkas…</div>';
+        await tick();
+        try {
+          const A = analyze(await f.text());
+          if (tok !== TTOK) return;
+          A.fileName = f.name;
+          TA = A;
+          TC = { target: A.tg, id: A.id, pos: null, use: {} };
+          A.head.forEach((h) => (TC.use[h] = A.prof[h].use));
+          cfgRender();
+        } catch (e) {
+          if (tok !== TTOK) return;
+          TERR = (e && e.message) || String(e);
+          box.innerHTML = errBox(TERR);
+        }
+      }
+      function cfgRender() {
+        const A = TA,
+          C = TC,
+          box = $("#tcfg");
+        if (!box) return;
+        const cnt = {};
+        A.body.forEach((o) => {
+          const v = o[C.target];
+          if (v !== "") cnt[v] = (cnt[v] || 0) + 1;
+        });
+        const tk = Object.keys(cnt);
+        if (tk.length === 2 && !tk.includes(C.pos)) {
+          const P = /^(yes|y|1|true|ya|churn|churned|exited|left)$/i;
+          C.pos =
+            tk.find((v) => P.test(v)) ||
+            [...tk].sort((a, b) => cnt[a] - cnt[b])[0];
+        }
+        const op = (arr, sel, none) =>
+          (none ? '<option value="">(tidak ada)</option>' : "") +
+          arr
+            .map(
+              (x) =>
+                `<option value="${esc(x)}"${x === sel ? " selected" : ""}>${esc(x)}</option>`,
+            )
+            .join("");
+        const rows = A.head
+          .map((h, i) => {
+            const p = A.prof[h],
+              isT = h === C.target,
+              isI = h === C.id,
+              why = isT
+                ? "Kolom target"
+                : isI
+                  ? "Kolom ID (label hasil)"
+                  : p.why || (p.z ? "kosong dianggap 0" : "");
+            return `<tr><td>${esc(h)}</td><td>${p.num ? "Angka" : "Kategori (" + p.u + ")"}</td><td class="note">${esc(why || "")}</td><td><input type="checkbox" data-c="${i}" style="width:auto"${C.use[h] && !isT && !isI ? " checked" : ""}${isT || isI ? " disabled" : ""}></td></tr>`;
+          })
+          .join("");
+        box.innerHTML = `<div class="note" style="margin-top:10px">Terbaca ${A.n.toLocaleString("id-ID")} baris dan ${A.head.length} kolom${A.telco ? " (format Telco dikenali)" : ""}. Periksa pengaturan kolom, lalu klik LATIH MODEL.</div>
+ <div class="fg"><div><label for="ctg">Kolom target (churn)</label><select id="ctg">${op(A.head, C.target)}</select></div><div><label for="cps">Nilai yang berarti churn</label><select id="cps">${op(tk.slice(0, 50), C.pos)}</select></div><div><label for="cid">Kolom ID pelanggan (opsional)</label><select id="cid">${op(
+   A.head.filter((h) => h !== C.target),
+   C.id,
+   1,
+ )}</select></div></div>
+ ${tk.length === 2 ? "" : errBox("Kolom target harus berisi tepat dua nilai berbeda (ditemukan " + tk.length + "). Pilih kolom target lain.")}
+ <div class="sc" style="margin-top:8px"><table><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th><th>Pakai</th></tr>${rows}</table></div>`;
+        $("#ctg").onchange = (e) => {
+          C.target = e.target.value;
+          if (C.id === C.target) C.id = "";
+          C.pos = null;
+          cfgRender();
+        };
+        $("#cps").onchange = (e) => {
+          C.pos = e.target.value;
+        };
+        $("#cid").onchange = (e) => {
+          C.id = e.target.value;
+        };
+        box.querySelectorAll("[data-c]").forEach(
+          (b) =>
+            (b.onchange = () => {
+              C.use[A.head[b.dataset.c]] = b.checked;
+            }),
+        );
+      }
+      function cfgGet() {
+        const A = TA,
+          C = TC,
+          cnt = {};
+        A.body.forEach((o) => {
+          const v = o[C.target];
+          if (v !== "") cnt[v] = 1;
+        });
+        const tk = Object.keys(cnt);
+        if (tk.length !== 2)
+          throw new Error(
+            "Kolom target “" +
+              C.target +
+              "” harus berisi tepat dua nilai berbeda (ditemukan " +
+              tk.length +
+              ").",
+          );
+        const feats = A.head.filter(
+          (h) => h !== C.target && h !== C.id && C.use[h],
+        );
+        if (!feats.length) throw new Error("Pilih minimal satu kolom fitur.");
+        return {
+          target: C.target,
+          pos: C.pos,
+          neg: tk.find((v) => v !== C.pos),
+          id: C.id || "",
+          feats,
+          fileName: A.fileName,
+        };
+      }
+      function model() {
+        if (me.role !== "Administrator") return go("dashboard");
+        const c = cfg(),
+          I = st.get("cg_minfo", null),
+          T = [
+            ["PR-AUC (utama)", "≥ 0,67", "0,635", 0],
+            ["ROC-AUC", "≥ 0,85", "0,842", 0],
+            ["Recall churn", "≥ 0,75", "0,898", 1],
+            ["F1 churn", "≥ 0,64", "0,599", 0],
+            ["Precision churn", "≥ 0,50", "0,449", 0],
+            ["Selisih recall SeniorCitizen", "≤ 0,10", "0,110", 0],
+          ];
+        $("#main").innerHTML = `<h2>Model</h2>
+ <div class="grid g2"><div class="card"><h3>Versi model aktif</h3>${I ? `<p><b>Model kustom – Logistic Regression</b><br>Dilatih di aplikasi ini pada ${I.tgl} (${I.n} pelanggan${I.file ? " dari " + esc(I.file) : ""}, C = 1${I.nfeat ? ", " + I.nfeat + " fitur, target “" + esc(I.target) + "”" : ", gender tidak dipakai"}).<br>Penjelasan: SHAP linear eksak.</p>` : `<p><b>v1.0 – Logistic Regression</b> (C = 1, tanpa class weight)<br>Dilatih pada dataset Telco (7.043 pelanggan), 18 fitur: <i>gender</i> dibuang sesuai hasil EDA dan ablasi.<br>Penjelasan: SHAP linear eksak, probabilitas terkalibrasi (Brier 0,138 pada data uji).</p>`}</div>
+ <div class="card"><h3>Pengaturan ambang (FR-14)</h3>
+  <label for="th">Ambang keputusan churn (0–1)</label><input id="th" type="number" step="0.01" min="0" max="1" value="${c.threshold}">
+  <label for="lw">Batas risiko Rendah → Sedang</label><input id="lw" type="number" step="0.01" value="${c.low}">
+  <label for="hg">Batas risiko Sedang → Tinggi</label><input id="hg" type="number" step="0.01" value="${c.high}">
+  <div class="err" id="me"></div><button class="btn" id="sv" style="margin-top:8px">Simpan</button><div class="note">Bawaan: ambang dari minimasi biaya (C_FN : C_FP = 5 : 1) pada prediksi out-of-fold data latih.</div></div></div>
+ <div class="card" style="margin-top:12px"><h3>Latih ulang model dari data Anda</h3>
+  <div class="note" style="margin-bottom:8px">Unggah CSV data pelanggan apa pun (kolom fitur + satu kolom target churn berisi dua nilai, misalnya Churn atau Exited). Pelatihan berjalan di peramban ini dan data tidak dikirim ke mana pun. Setelah selesai, hasil dibandingkan dengan model aktif bila fiturnya sama, lalu Anda memilih memasangnya atau tidak.</div>
+  <div class="drop" id="tdz">Seret & letakkan CSV pelatihan di sini atau <u>pilih file</u><div id="tfn" class="note"></div></div><input type="file" id="tfi" accept=".csv,text/csv" hidden>
+  <div id="tcfg"></div>
+  <div class="row"><button class="btn" id="tb">LATIH MODEL</button>${I ? '<button class="btn o" id="tr">Kembalikan model bawaan</button>' : ""}</div><div id="tres"></div></div>
+ ${
+   I
+     ? `<div class="card" style="margin-top:12px"><h3>Hasil model kustom yang aktif</h3>${metTable(I)}</div>`
+     : `
+ <div class="card sc" style="margin-top:12px"><h3>Hasil pada data uji (1.409 pelanggan) vs target NFR-02/07</h3><table><tr><th>Metrik</th><th>Target</th><th>Hasil (ambang 0,17)</th><th>Status</th></tr>${T.map((t) => `<tr><td>${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td><td class="${t[3] ? "tl" : "tc"}">${t[3] ? "Tercapai" : "Belum"}</td></tr>`).join("")}</table>
+ <div class="note" style="margin-top:6px">Pada ambang 0,50: recall 0,551, precision 0,652, F1 0,597, akurasi 0,803. Pada ambang 0,17: 336 dari 374 churn terdeteksi (recall 0,898), 412 salah alarm; biaya harapan turun dari 950 ke 602.</div></div>
+ <div class="card sc" style="margin-top:12px"><h3>Perbandingan algoritma (CV 5×3 pada data latih)</h3><table><tr><th>Model</th><th>PR-AUC CV</th><th>ROC-AUC CV</th><th>PR-AUC uji</th></tr>
+ <tr><td><b>Logistic Regression (aktif)</b></td><td>0,662 ± 0,017</td><td>0,847</td><td>0,635</td></tr><tr><td>Random Forest</td><td>0,665 ± 0,021</td><td>0,846</td><td>0,662</td></tr><tr><td>Gradient Boosting (sklearn)</td><td>0,666 ± 0,020</td><td>0,847</td><td>0,657</td></tr></table>
+ <div class="note" style="margin-top:6px">Selisih antar algoritma kecil dan masih dalam selisih standar. Logistic Regression dipakai karena dapat dijalankan langsung di peramban dengan penjelasan SHAP eksak.</div></div>`
+ }`;
+        $("#sv").onclick = () => {
+          const t = +$("#th").value,
+            l = +$("#lw").value,
+            hg = +$("#hg").value;
+          if ([t, l, hg].some((x) => isNaN(x) || x < 0 || x > 1) || l >= hg) {
+            $("#me").textContent =
+              "Nilai harus 0–1 dan batas Rendah harus lebih kecil dari batas Tinggi.";
+            return;
+          }
+          st.set("cg_cfg2", { threshold: t, low: l, high: hg });
+          $("#me").textContent =
+            "Tersimpan. Berlaku untuk prediksi berikutnya.";
+          $("#me").style.color = "var(--lo)";
+        };
+        let tf = null;
+        const tdz = $("#tdz"),
+          tfi = $("#tfi"),
+          pick = (f) => {
+            tf = f || null;
+            $("#tfn").textContent = tf ? tf.name : "";
+            cfgInit(tf);
+          };
+        tdz.onclick = () => tfi.click();
+        tfi.onchange = () => pick(tfi.files[0]);
+        tdz.ondragover = (e) => e.preventDefault();
+        tdz.ondrop = (e) => {
+          e.preventDefault();
+          pick(e.dataTransfer.files[0]);
+        };
+        const bad = (m) =>
+          `<div class="warn" style="border-color:var(--hi);color:var(--hi);margin-top:10px">${esc(m)}</div>`;
+        $("#tb").onclick = async () => {
+          const R = $("#tres");
+          R.innerHTML = "";
+          if (!tf) {
+            R.innerHTML = bad("Pilih berkas CSV terlebih dahulu.");
+            return;
+          }
+          if (!/\.csv$/i.test(tf.name)) {
+            R.innerHTML = bad("Hanya berkas .csv yang diterima.");
+            return;
+          }
+          if (tf.size > 20 * 1024 * 1024) {
+            R.innerHTML = bad("Ukuran berkas maksimal 20 MB.");
+            return;
+          }
+          $("#tb").disabled = true;
+          const say = (t) => {
+            R.innerHTML =
+              '<div class="note" style="margin-top:10px">' + t + "</div>";
+          };
+          try {
+            if (!TA)
+              throw new Error(
+                TERR ||
+                  "Berkas belum selesai dibaca. Tunggu sebentar atau pilih ulang.",
+              );
+            TRAIN = await trainFrom(TA, cfgGet(), say);
+            showTrain();
+          } catch (e) {
+            R.innerHTML = bad((e && e.message) || String(e));
+          } finally {
+            $("#tb").disabled = false;
+          }
+        };
+        if ($("#tr"))
+          $("#tr").onclick = () => {
+            const b = $("#tr");
+            if (!b.dataset.s) {
+              b.dataset.s = "1";
+              b.textContent = "Klik lagi untuk konfirmasi";
+              return;
+            }
+            st.del("cg_model");
+            st.del("cg_minfo");
+            st.del("cg_cfg2");
+            M = JSON.parse(M_BAWAAN);
+            model();
+          };
+      }
+      function showTrain() {
+        const R = $("#tres"),
+          I = TRAIN.info;
+        R.innerHTML = `<h3 style="margin-top:12px">Hasil pelatihan</h3>${metTable(I)}<div class="warn" style="margin-top:8px">Model baru belum dipakai. Ambang otomatis (biaya 5:1) = ${String(I.thr).replace(".", ",")}; batas Tinggi diatur 0,50. Periksa angkanya, lalu pasang jika sudah sesuai.</div><div class="row"><button class="btn" id="tp">Pasang model baru</button><button class="btn o" id="td">Unduh model.json</button></div>`;
+        $("#tp").onclick = () => {
+          st.set("cg_model", TRAIN.M);
+          st.set("cg_minfo", TRAIN.info);
+          st.set("cg_cfg2", { threshold: I.thr, low: I.thr, high: 0.5 });
+          M = TRAIN.M;
+          model();
+        };
+        $("#td").onclick = () =>
+          save("model.json", JSON.stringify(TRAIN.M, null, 1));
+      }
+
+      async function pengguna() {
+        if (me.role !== "Administrator") return go("dashboard");
+        const u = await users();
+        $("#main").innerHTML =
+          `<h2>Pengguna</h2><div class="card sc"><table><tr><th>Username</th><th>Peran</th><th>Status</th><th></th></tr>${u.map((x, i) => `<tr><td>${esc(x.username)}</td><td><select data-r="${i}">${["Analis Retensi", "Administrator"].map((r) => `<option ${r === x.role ? "selected" : ""}>${r}</option>`).join("")}</select></td><td>${x.active ? "Aktif" : "Nonaktif"}</td><td><button class="btn o" data-t="${i}">${x.active ? "Nonaktifkan" : "Aktifkan"}</button></td></tr>`).join("")}</table></div>
+ <div class="card" style="margin-top:12px"><h3>Tambah akun</h3><div class="fg"><div><label for="nu">Username</label><input id="nu"></div><div><label for="np">Password (min. 8 karakter)</label><input id="np" type="password"></div></div><div class="err" id="ue"></div><button class="btn" id="ad">Tambah</button></div>`;
+        document.querySelectorAll("[data-r]").forEach(
+          (s) =>
+            (s.onchange = () => {
+              u[s.dataset.r].role = s.value;
+              st.set("cg_users", u);
+            }),
+        );
+        document.querySelectorAll("[data-t]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              const x = u[b.dataset.t];
+              if (x.username === me.username) {
+                $("#ue").textContent =
+                  "Tidak dapat menonaktifkan akun yang sedang dipakai.";
+                return;
+              }
+              x.active = !x.active;
+              st.set("cg_users", u);
+              pengguna();
+            }),
+        );
+        $("#ad").onclick = async () => {
+          const n = $("#nu").value.trim().toLowerCase(),
+            p = $("#np").value.trim();
+          if (!/^[a-z0-9_.-]{3,}$/i.test(n)) {
+            $("#ue").textContent = "Username minimal 3 karakter (huruf/angka).";
+            return;
+          }
+          if (p.length < 8) {
+            $("#ue").textContent = "Password minimal 8 karakter.";
+            return;
+          }
+          if (u.some((x) => x.username === n)) {
+            $("#ue").textContent = "Username sudah dipakai.";
+            return;
+          }
+          u.push({
+            username: n,
+            role: "Analis Retensi",
+            active: true,
+            h: await sha(p),
+          });
+          st.set("cg_users", u);
+          pengguna();
+        };
+      }
+    </script>
+  </body>
+</html>

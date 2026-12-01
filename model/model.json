@@ -1,0 +1,123 @@
+{
+ "intercept": -0.6096067229602322,
+ "threshold": 0.17,
+ "num": {
+  "tenure": {
+   "w": -0.05815580182879625,
+   "mean": 32.37114865824223
+  },
+  "MonthlyCharges": {
+   "w": 0.014975405462600547,
+   "mean": 64.76169246059918
+  },
+  "TotalCharges": {
+   "w": 0.00030404057173221734,
+   "mean": 2279.7343035638223
+  }
+ },
+ "cat": {
+  "SeniorCitizen": {
+   "0": 0.0,
+   "1": 0.21543892819869154
+  },
+  "Partner": {
+   "No": 0.0,
+   "Yes": -0.0026354181548085423
+  },
+  "Dependents": {
+   "No": 0.0,
+   "Yes": -0.1536262014069222
+  },
+  "PhoneService": {
+   "No": 0.0,
+   "Yes": -0.9191753269981263
+  },
+  "MultipleLines": {
+   "No": 0.0,
+   "Yes": 0.168334405240195
+  },
+  "InternetService": {
+   "DSL": -0.17934281487341908,
+   "Fiber optic": 0.1925724009513302,
+   "No": -0.5727239767923561
+  },
+  "OnlineSecurity": {
+   "No": 0.0,
+   "Yes": -0.4779789471927028
+  },
+  "OnlineBackup": {
+   "No": 0.0,
+   "Yes": -0.24643002395997532
+  },
+  "DeviceProtection": {
+   "No": 0.0,
+   "Yes": -0.12690143628967315
+  },
+  "TechSupport": {
+   "No": 0.0,
+   "Yes": -0.45471498246283504
+  },
+  "StreamingTV": {
+   "No": 0.0,
+   "Yes": 0.044239162624561706
+  },
+  "StreamingMovies": {
+   "No": 0.0,
+   "Yes": 0.05332226547180508
+  },
+  "Contract": {
+   "Month-to-month": 0.48943561143015035,
+   "One year": -0.17979463206055252,
+   "Two year": -0.8691353700840391
+  },
+  "PaperlessBilling": {
+   "No": 0.0,
+   "Yes": 0.34344353891358903
+  },
+  "PaymentMethod": {
+   "Bank transfer (automatic)": -0.18131545640354518,
+   "Credit card (automatic)": -0.2669870782162151,
+   "Electronic check": 0.12692391605757702,
+   "Mailed check": -0.23811577215226284
+  }
+ },
+ "exp": {
+  "SeniorCitizen": 0.034932735482451474,
+  "Partner": -0.0012729934065964306,
+  "Dependents": -0.04602460385753313,
+  "PhoneService": -0.8301681463914641,
+  "MultipleLines": 0.0710097285203208,
+  "InternetService": -0.10108783047683724,
+  "OnlineSecurity": -0.13702108396735296,
+  "OnlineBackup": -0.08498914215515832,
+  "DeviceProtection": -0.043639823753171714,
+  "TechSupport": -0.13196612582053596,
+  "StreamingTV": 0.017003466310476865,
+  "StreamingMovies": 0.02068386046698445,
+  "Contract": 0.022510442847393508,
+  "PaperlessBilling": 0.20339386636498366,
+  "PaymentMethod": -0.10932457205245368
+ },
+ "base_logit": -1.725566944848725,
+ "rata2_populasi": 0.27039315664469266,
+ "fitur": [
+  "SeniorCitizen",
+  "Partner",
+  "Dependents",
+  "tenure",
+  "PhoneService",
+  "MultipleLines",
+  "InternetService",
+  "OnlineSecurity",
+  "OnlineBackup",
+  "DeviceProtection",
+  "TechSupport",
+  "StreamingTV",
+  "StreamingMovies",
+  "Contract",
+  "PaperlessBilling",
+  "PaymentMethod",
+  "MonthlyCharges",
+  "TotalCharges"
+ ]
+}
